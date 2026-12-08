@@ -91,7 +91,7 @@ function E_HL1_HORNET:MultiThink()
     ParticleCollide(0)
     ParticleGravity(0)
     for i=1, 2 do
-        SpawnParticle(self.origin, Vec(), 0.66)
+        SpawnParticle(self.origin, VecScale(self.velocity, 0.66), 0.66)
     end
 
     self.nextThink = 0
