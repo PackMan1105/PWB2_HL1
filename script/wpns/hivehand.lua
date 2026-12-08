@@ -66,7 +66,7 @@ function C_HL1_HRNTGUN:PrimaryAttack()
 
 	baseWeap.DepleteAmmo(self, 1)
 
-	self:FireProjectilePlayer(4, self.muzzleTrans, GLOBAL_20DEGREES)
+	self:FireProjectilePlayer(1, self.muzzleTrans, 0)
 
 	self.nextFire = self:GetNextAttackDelay(0.1)
 	self.nextAltFire = GetTime() + 0.1

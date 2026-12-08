@@ -70,31 +70,31 @@ function E_HL1_HORNET:StartTrack()
     self.think = self.MultiThink
     self.touch = self.TrackTouch
     self.nextThink = GetTime() + 0.1
-    self.nextTrack = GetTIme() + 0.1
+    self.nextTrack = GetTime() + 0.1
 end
 
 function E_HL1_HORNET:MultiThink()
-    if self.nextTrack <= GetTime then
+    if self.nextTrack <= GetTime() then
         self:TrackTarget()
     end
 
-    if client then -- trail
-        ParticleReset()
-        ParticleRadius(0.1)
-        ParticleAlpha(5, 0, "easein")
-        ParticleTile(1)
-        ParticleEmissive(3, 0, "easein")
-        if self.hornetType == HORNET_TYPE_RED then
-            ParticleColor(0.7, 0.15, 0.05)
-        else -- ORANGE
-            ParticleColor(1, 0.5, 0.0)
-        end
-        ParticleCollide(0)
-        ParticleGravity(0)
-        for i=1, 2 do
-            SpawnParticle(self.origin, Vec(), 0.66)
-        end
+    ParticleReset()
+    ParticleRadius(0.1)
+    ParticleAlpha(1, 0, "easein")
+    ParticleTile(1)
+    ParticleEmissive(1, 0, "easein")
+    if self.hornetType == HORNET_TYPE_RED then
+        ParticleColor(0.7, 0.15, 0.05)
+    else -- ORANGE
+        ParticleColor(1, 0.5, 0.0)
     end
+    ParticleCollide(0)
+    ParticleGravity(0)
+    for i=1, 2 do
+        SpawnParticle(self.origin, Vec(), 0.66)
+    end
+
+    self.nextThink = 0
 end
 
 function E_HL1_HORNET:TrackTarget()
@@ -121,7 +121,7 @@ function E_HL1_HORNET:TrackTarget()
 
     vecDirToEnemy = VecNormalize(VecSub(self.vecEnemyLKP, self.origin))
 
-    if VecLength(self.velocity) < 0.00254 then
+    if VecLength(self.velocity) < 0.0254 then
         vecFlightDir = vecDirToEnemy
     else
         vecFlightDir = VecNormalize(self.velocity)
@@ -209,10 +209,12 @@ function E_HL1_HORNET:BestEnemy()
     local closest = math.huge
     local toreturn = -1
     for p in Players() do
-        local dist = VecLength(VecSub(GetPlayerPos(p), self.origin))
-        if dist < closest then
-            closest = dist
-            toreturn = p
+        if p ~= self.owner then
+            local dist = VecLength(VecSub(GetPlayerPos(p), self.origin))
+            if dist < closest then
+                closest = dist
+                toreturn = p
+            end
         end
     end
 
@@ -223,14 +225,18 @@ function E_HL1_HORNET:FVisible(p)
     local point = GetPlayerEyeTransform(p).pos
 
     if IsPointInWater(self.origin) ~= IsPointInWater(point) then
-        return end
+        return false end
 
     QueryInclude("player")
     QueryRejectPlayer(p)
+    QueryRejectBody(self.body)
+    QueryRejectBody(GetToolBody(self.owner))
 
-    local toEnemy VecSub(self.vecEnemyLKP, self.origin)
-    local hit= QueryRaycast(self.origin, VecNormalize(toEnemy), VecLength(toEnemy), 0, true)
-    return hit
+    local toEnemy = VecSub(point, self.origin)
+    local toEnemy_dist = VecLength(toEnemy)
+    local hit, dist = QueryRaycast(self.origin, VecNormalize(toEnemy), toEnemy_dist, 0, true)
+    DebugPrint(p .. " " .. (not hit and 1 or 0) .. " " .. dist .. " " .. toEnemy_dist)
+    return not hit
 end
 
 --=========================================================================
@@ -238,12 +244,15 @@ end
 --=========================================================================
 
 function E_HL1_HORNET.Fire(transform, owner)
+    -- gave up on networking it properly, kept desyncing
+    if client then CurEntSlot = CurEntSlot + 1 return end
+
     local x, y, z = GetQuatEuler(transform.rot)
 
     local rocket = baseEnt:Create(E_HL1_HORNET, transform.pos, Vec(x, y, z), owner)
 
-    --rocket.collideRadius = 0.1 -- TO-DO: hacked attempt to replicate bounding box
-
+    rocket.collideRadius = 0.1 -- TO-DO: hacked attempt to replicate bounding box
+    rocket.gravityMult = 0
     local angThrow = TransformToParentVec(transform, Vec(0, 0, -1))
 
     rocket.velocity = VecScale(angThrow, 6.35)
