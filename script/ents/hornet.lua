@@ -84,6 +84,7 @@ function E_HL1_HORNET:TrackTarget()
 
     if self.enemy == -1 or GetPlayerHealth(self.enemy) <= 0 then
         -- Get new enemy
+        -- Look(512) function seems extraneous for Teardown
         self.enemy = self:BestEnemy()
     end
 
@@ -177,6 +178,8 @@ function E_HL1_HORNET:DieTouch()
     self:DeleteThis()
 end
 
+-- Finds the closest player.
+-- Tracking code handles visibility
 function E_HL1_HORNET:BestEnemy()
     local closest = math.huge
     local toreturn = -1
