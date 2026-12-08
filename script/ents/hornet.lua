@@ -84,7 +84,7 @@ function E_HL1_HORNET:TrackTarget()
 
     if self.enemy == -1 or GetPlayerHealth(self.enemy) <= 0 then
         -- Get new enemy
-        self.enemy = -1
+        self.enemy = self:BestEnemy()
     end
 
     if self.enemy ~= -1 and self:FVisible(self.enemy) then
