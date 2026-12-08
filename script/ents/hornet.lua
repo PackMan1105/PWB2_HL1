@@ -233,9 +233,7 @@ function E_HL1_HORNET:FVisible(p)
     QueryRejectBody(GetToolBody(self.owner))
 
     local toEnemy = VecSub(point, self.origin)
-    local toEnemy_dist = VecLength(toEnemy)
-    local hit, dist = QueryRaycast(self.origin, VecNormalize(toEnemy), toEnemy_dist, 0, true)
-    DebugPrint(p .. " " .. (not hit and 1 or 0) .. " " .. dist .. " " .. toEnemy_dist)
+    local hit = QueryRaycast(self.origin, VecNormalize(toEnemy), VecLength(toEnemy), 0, true)
     return not hit
 end
 

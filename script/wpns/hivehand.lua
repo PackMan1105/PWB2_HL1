@@ -68,8 +68,8 @@ function C_HL1_HRNTGUN:PrimaryAttack()
 
 	self:FireProjectilePlayer(1, self.muzzleTrans, 0)
 
-	self.nextFire = self:GetNextAttackDelay(0.1)
-	self.nextAltFire = GetTime() + 0.1
+	self.nextFire = self:GetNextAttackDelay(0.25)
+	self.nextAltFire = GetTime() + 0.25
 end
 
 function C_HL1_HRNTGUN:FireProjectilePlayer(shots, pos, spreadRad)
