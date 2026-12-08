@@ -176,6 +176,35 @@ function E_HL1_HORNET:DieTouch()
 
     self:DeleteThis()
 end
+
+function E_HL1_HORNET:BestEnemy()
+    local closest = math.huge
+    local toreturn = -1
+    for p in Players() do
+        local dist = VecLength(VecSub(GetPlayerPos(p), self.origin))
+        if dist < closest then
+            closest = dist
+            toreturn = p
+        end
+    end
+
+    return toreturn
+end
+
+function E_HL1_HORNET:FVisible(p)
+    local point = GetPlayerEyeTransform(p).pos
+
+    if IsPointInWater(self.origin) ~= IsPointInWater(point) then
+        return end
+
+    QueryInclude("player")
+    QueryRejectPlayer(p)
+
+    local toEnemy VecSub(self.vecEnemyLKP, self.origin)
+    local hit= QueryRaycast(self.origin, VecNormalize(toEnemy), VecLength(toEnemy), 0, true)
+    return hit
+end
+
 --=========================================================================
 -- Custom creation functions
 --=========================================================================
