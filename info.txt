@@ -1,0 +1,6 @@
+name = [PWB2] Half-Life: 1 Weapons
+author = PackMan09
+description = [noupload]descrip[tops
+tags = Tool
+version = 2
+preview_image = preview.png
