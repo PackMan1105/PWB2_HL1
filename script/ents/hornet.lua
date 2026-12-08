@@ -67,9 +67,34 @@ end
 
 function E_HL1_HORNET:StartTrack()
     -- start trail here
-    self.think = self.TrackTarget
+    self.think = self.MultiThink
     self.touch = self.TrackTouch
     self.nextThink = GetTime() + 0.1
+    self.nextTrack = GetTIme() + 0.1
+end
+
+function E_HL1_HORNET:MultiThink()
+    if self.nextTrack <= GetTime then
+        self:TrackTarget()
+    end
+
+    if client then -- trail
+        ParticleReset()
+        ParticleRadius(0.1)
+        ParticleAlpha(5, 0, "easein")
+        ParticleTile(1)
+        ParticleEmissive(3, 0, "easein")
+        if self.hornetType == HORNET_TYPE_RED then
+            ParticleColor(0.7, 0.15, 0.05)
+        else -- ORANGE
+            ParticleColor(1, 0.5, 0.0)
+        end
+        ParticleCollide(0)
+        ParticleGravity(0)
+        for i=1, 2 do
+            SpawnParticle(self.origin, Vec(), 0.66)
+        end
+    end
 end
 
 function E_HL1_HORNET:TrackTarget()
@@ -124,10 +149,10 @@ function E_HL1_HORNET:TrackTarget()
 
     if self.hornetType == HORNET_TYPE_RED then
         self.velocity = VecScale(self.velocity, self.flySpeed * flDelta)
-        self.nextThink = GetTime() + GetRandomFloat(0.1, 0.3)
+        self.nextTrack = GetTime() + GetRandomFloat(0.1, 0.3)
     else -- ORANGE
         self.velocity = VecScale(self.velocity, self.flySpeed) -- No slowdown on turn
-        self.nextThink = GetTime() + 0.1
+        self.nextTrack = GetTime() + 0.1
     end
 
     -- SET ANGLE PROPERLY HERE
