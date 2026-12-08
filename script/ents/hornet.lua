@@ -29,7 +29,8 @@ local HORNET_BUZZ_VOLUME = 0.2
 
 function E_HL1_HORNET:Sounds()
     return {
-        {"ag_buzz0.ogg", "cl", "buzz"}
+        {"ag_buzz0.ogg", "cl", "buzz"},
+        {"ag_hornethit0.ogg", "sv", "hit"}
     }
 end
 
@@ -46,7 +47,7 @@ function E_HL1_HORNET:Spawn()
 
     self.gravityMult = 0
 
-    self.stopAttack = GetTime() + 10 --3.5
+    self.stopAttack = GetTime() + 3.5
 
     if GetRandomInt(1, 5) <= 2 then
         self.hornetType = HORNET_TYPE_RED
@@ -155,6 +156,8 @@ function E_HL1_HORNET:TrackTouch()
         if server and GetRandomInt(0,3) == 3 then MakeHole(self.origin, 0.2) end
 
         return
+    elseif GetPlayerHealth(plyrHit) <= 0 then
+        return
     end
 
     self:DieTouch()
@@ -165,6 +168,7 @@ function E_HL1_HORNET:DieTouch()
         local _, _, plyrHit = self:PHYS_GetLastTouchTrace()
         if plyrHit > -1 then
             ApplyPlayerDamage(plyrHit, 0.1, "Hornet", self.owner)
+            PlaySound(self.snds["hit"], self.origin, 0.5)
         else
             MakeHole(self.origin, 0.3)
         end
