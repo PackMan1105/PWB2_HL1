@@ -42,7 +42,10 @@ function C_HL1_357:Sounds()
 		{"357FR0.ogg", "sv", "fire"},
 
 		{"357R.ogg",    "cl", "reload", 	  false, false, 4},
-		{"357R.ogg",    "cl", "reloadLoop", true,  false, 4}
+		{"357R.ogg",    "cl", "reloadLoop", true,  false, 4},
+
+		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
+		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
 	}
 end
 
@@ -80,7 +83,7 @@ function C_HL1_357:PrimaryAttack()
 		if self.isLocal then
 			self:ServerWpnCall("PrimaryAttack")
 
-			client.VFX_DynLight(self.owner, 15, 0.33, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
+			client.VFX_DynLight(self.owner, 15, 0.5, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, IsMultiplayer() and 10 or 4)
@@ -105,6 +108,8 @@ end
 function C_HL1_357:SecondaryAttack()
 	self.laser = not self.laser
 	if client then
+		PlayFireSound(self.snds[self.laser and 1 or 0], self.muzzleTrans.pos)
+
 		client.PWB_ANIMATOR[self.owner].forceActionPose = self.laser
 
 		if self.isLocal then

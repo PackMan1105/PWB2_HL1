@@ -43,6 +43,9 @@ function C_HL1_RPG:Sounds()
 		{"launcher_fire.ogg", "sv", "fire"},
 
 		{"sgshellin0.ogg",    "cl", "reload", false, false, 4},
+
+		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
+		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
 	}
 end
 
@@ -92,6 +95,8 @@ end
 function C_HL1_RPG:SecondaryAttack()
 	self.laser = not self.laser
 	if client then
+		PlayFireSound(self.snds[self.laser and 1 or 0], self.muzzleTrans.pos)
+
 		client.PWB_ANIMATOR[self.owner].forceActionPose = self.laser
 
 		if self.isLocal then

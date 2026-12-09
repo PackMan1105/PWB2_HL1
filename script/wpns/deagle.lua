@@ -43,6 +43,7 @@ function C_OP4_357:Sounds()
 
 		{"DeagR.ogg",   	 "cl", "reload", 	 false, false, 4},
 		{"DeagR.ogg",    	 "cl", "reloadLoop", true,  false, 4},
+
 		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
 		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
 	}

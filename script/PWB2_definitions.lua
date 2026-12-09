@@ -1,5 +1,6 @@
 -- Tells the base what to load and that this is a PWB2 pack
 
+GLOBAL_HEADSHOTMULT = 3.0
 --[[-----------------------------------------------------------------------------------------
 -- DOCUMENTATION:
 
@@ -56,7 +57,7 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
         -- LOADED AFTER MAIN PWB2 FILES (Base weapon/entity and keyframe animmator)
 
         wpnExtension = { -- Files containing new baseWeap functions (script/file)
-
+            'overrides' -- just increases headshot damage to match HLDM
         }
     }
 end
