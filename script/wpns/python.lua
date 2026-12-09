@@ -102,7 +102,7 @@ function C_HL1_357:PrimaryAttack()
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
 	self.nextFire = self:GetNextAttackDelay(0.75)
-	self.nextAltFire = GetTime() + 0.75
+	self.nextAltFire = GetTime() + 0.5
 end
 
 function C_HL1_357:SecondaryAttack()
@@ -121,6 +121,8 @@ function C_HL1_357:SecondaryAttack()
 
 			self:ServerWpnCall("SecondaryAttack")
 		end
+
+		self.nextAltFire = GetTime() + 0.5
 	end
 end
 

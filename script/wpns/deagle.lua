@@ -120,6 +120,8 @@ function C_OP4_357:SecondaryAttack()
 		if self.isLocal then
 			self:ServerWpnCall("SecondaryAttack")
 		end
+
+		self.nextAltFire = GetTime() + 0.5
 	end
 end
 

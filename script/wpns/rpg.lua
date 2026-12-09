@@ -90,6 +90,7 @@ function C_HL1_RPG:PrimaryAttack()
 	baseWeap.DepleteAmmo(self, 1)
 
 	self.nextFire = math.huge
+	self.nextAltFire = GetTime() + 0.5
 end
 
 function C_HL1_RPG:SecondaryAttack()
@@ -102,6 +103,8 @@ function C_HL1_RPG:SecondaryAttack()
 		if self.isLocal then
 			self:ServerWpnCall("SecondaryAttack")
 		end
+
+		self.nextAltFire = GetTime() + 0.5
 	end
 end
 
