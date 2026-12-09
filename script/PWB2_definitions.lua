@@ -34,6 +34,8 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
             'ar',
             'smg',
             'pistol',
+            'python',
+            'deagle',
             'shotgun',
             'rpg',
             'hivehand'
@@ -42,6 +44,7 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
         wpnUtil = { -- Files containing helper functions for weapons (is loaded after weapons) (anim files use this)
             'anims/shotgun',
             'anims/pistol',
+            'anims/deagle',
             'anims/smg'
         },
 

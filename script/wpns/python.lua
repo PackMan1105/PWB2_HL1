@@ -6,16 +6,19 @@ C_HL1_357 = {} -- goes in GLOBAL_WEAPONS
 
 -- Static values for this specific weapon
 -- These don't need redefined in a weapon if a var is just the default value found in baseWeap
-C_HL1_357.model	= "glock.xml" -- Path to the XML model file
+
+C_HL1_357.model	= "python.xml" -- Path to the XML model file
 
 C_HL1_357.toolID   = "pwb2_hl1357" -- Used by the engine. Lowercase and no spaces
 C_HL1_357.toolName = "Python 357"  -- Shown in killfeed
 C_HL1_357.toolSlot = 3
-C_HL1_357.toolPos  = 99			   -- placement in the hud column
+C_HL1_357.toolPos  = 1			   -- placement in the hud column
 
 C_HL1_357.ammoLoadedMax    = 6    					 -- Max clip 	 	-- -1 for no clip (pulls from reserve)
 C_HL1_357.ammoAltLoadedMax = WEAPON_NOALTAMMO 		 -- Max alt clip 	-- -1 for no clip (pulls from reserve)
 C_HL1_357.ammoPickupSize   = C_HL1_357.ammoLoadedMax -- Defaults to full mag
+C_HL1_357.dmg_world		   = 0.45				 -- Size of hole in meters
+C_HL1_357.dmg_plyr		   = 0.4				 -- 0.0-1.0
 
 C_HL1_357.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 							  FWPN_SV_CALLONCE_SEC,
@@ -27,7 +30,7 @@ C_HL1_357.snds  = 0 -- Prechached SFX list, set on INIT
 function C_HL1_357:initVars(owner)
 	baseWeap.initVars(self, owner)
 
-	self.laser = true
+	self.laser = false
 end
 
 --=========================================================================
@@ -36,10 +39,15 @@ end
 
 function C_HL1_357:Sounds()
 	return {
-		{"launcher_fire.ogg", "sv", "fire"},
+		{"357FR0.ogg", "sv", "fire"},
 
-		{"sgshellin0.ogg",    "cl", "reload", false, false, 4},
+		{"357R.ogg",    "cl", "reload", 	  false, false, 4},
+		{"357R.ogg",    "cl", "reloadLoop", true,  false, 4}
 	}
+end
+
+function C_HL1_357:GetMuzzleFlashSprite()
+	C_HL1_357.flashSPR = LoadSpriteExternal(self.modID, "gfx/pistol_flash.png")
 end
 
 --=========================================================================
@@ -52,6 +60,13 @@ function C_HL1_357:Deploy()
 	end
 end
 
+function C_HL1_357:Holster()
+	self.laser = false
+	if self.isLocal then
+		client.FOV_set(1)
+	end
+end
+
 function C_HL1_357:PrimaryAttack()
 	if client then
 		if self.ammoLoaded <= 0 then
@@ -61,36 +76,37 @@ function C_HL1_357:PrimaryAttack()
 			return
 		end
 
-		self:MDL_PunchPos(Vec(0, GetRandomFloat(0, -0.05), GetRandomFloat(0.133, 0.166)))
-
+		self:MDL_PunchPos(Vec(0.0, 0.3, 0.4))
 		if self.isLocal then
+			self:ServerWpnCall("PrimaryAttack")
+
 			client.VFX_DynLight(self.owner, 15, 0.33, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
 			client.PUNCH_Reset()
-			client.PUNCH_Axis(1, 10)
+			client.PUNCH_Axis(1, IsMultiplayer() and 10 or 4)
 
 			self:MDL_PunchAngReset(-15)
-			self:MDL_PunchAng(Vec(GetRandomFloat(3, 4), GetRandomFloat(-0.6, 0.6), 0))
+			self:MDL_PunchAng(Vec(25, 0, 0))
 		end
 
-		self:muzzleFlash(self.muzzleTrans, 0.3)
+		self:muzzleFlash(self.muzzleTrans, 0.5)
 	else
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
 	baseWeap.DepleteAmmo(self, 1, 1)
 
-	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLBOAL_1DEGREE, 150)
+	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
-	self.nextFire = self:GetNextAttackDelay(0.5)
-	self.nextAltFire = GetTime() + 0.5
+	self.nextFire = self:GetNextAttackDelay(0.75)
+	self.nextAltFire = GetTime() + 0.75
 end
 
 function C_HL1_357:SecondaryAttack()
 	self.laser = not self.laser
 	if client then
 		client.PWB_ANIMATOR[self.owner].forceActionPose = self.laser
-		
+
 		if self.isLocal then
 			if self.laser then
 				client.FOV_set(0.444)
@@ -117,7 +133,7 @@ function C_HL1_357:DrawLaserFlare(transform)
 
 	t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
 
-	DrawSprite(self.flashSPR, t, size, size, 1, 0, 0, 1.0, true, true, true)
+	DrawSprite(baseWeap.flashSPR, t, size, size, 1, 0, 0, 1.0, true, true, true)
 
 	-- Extrude
 	local multiplier = 0.2
@@ -125,7 +141,7 @@ function C_HL1_357:DrawLaserFlare(transform)
 		size = size * 0.5
 		t.pos = VecAdd(t.pos, VecScale(forward, size * multiplier))
 		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,GetRandomFloat(-60, 60)))
-		DrawSprite(self.flashSPR, t, size, size, 1, 0, 0, 1.0, true, true, true)
+		DrawSprite(baseWeap.flashSPR, t, size, size, 1, 0, 0, 1.0, true, true, true)
 	end
 end
 
@@ -135,27 +151,12 @@ function C_HL1_357:tickPlayer_cl()
 	end
 
 	baseWeap.tickPlayer_cl(self)
-
-	if self.pumpTime > 0 and self.pumpTime <= GetTime() then
-		PlaySound(self.snds["reload"], self.muzzleTrans.pos)
-
-		self.pumpTime = 0
-	end
 end
 
 function C_HL1_357:ShouldWeaponIdle() return true end
 
 function C_HL1_357:WeaponIdle()
-	if self.rocket ~= 0 then -- rocket has been fired
-		if GLOBAL_SPAWNED_ENTITIES[self.rocket] == nil then
-			self.rocket = 0
-
-			if client then
-				self.nextFire = GetTime() + 1
-				self.pumpTime = GetTime() + 0.75
-			end
-		end
-	end
+	self.playEmptySound = true
 
 	if self.laser and self.eyeTrans then
 		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
@@ -174,7 +175,19 @@ function C_HL1_357:WeaponIdle()
 
 			t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
 
-			DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
+			DrawSprite(baseWeap.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
 		end
+	end
+end
+
+function C_HL1_357:Reload()
+	if not self:DefaultReload(2) then return end
+
+	if self.isLocal then
+		--self:KF_SetAnim(self.ammoLoaded == 0 and C_HL1_G17.ANIM_RELOADEMPTY or C_HL1_G17.ANIM_RELOAD)
+
+		self:PlayFollowingSound(self.snds["reloadLoop"], 2.35)
+	else
+		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)
 	end
 end

@@ -1,0 +1,25 @@
+<group name="instance=MOD/prefab/deagle.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
+	<group name="eye_space">
+		<location name="fp_action" tags="name=fp_action" pos="0.16 -0.33 -0.7" rot="2.0 1 -0.5"/>
+		<location name="fp_run" tags="name=fp_run" pos="0.2 -0.35 -0.8" rot="20.0 40.0 0.0"/>
+		<location name="tp_action" tags="name=tp_action" pos="0.2 -0.4 -0.5"/>
+		<location name="tp_run" tags="name=tp_run" pos="0.1 -0.5 -0.3" rot="20.4 44.1 -22.5"/>
+		<location name="tp_crouch" tags="name=tp_crouch" pos="0.2 -0.4 -0.4" rot="20.4 64.1 -22.5"/>
+	</group>
+	<group name="tool_space">
+		<body dynamic="false">
+			<vox pos="0.008 -0.048 -0.122" file="MOD/models/deserteagle.vox" object="gripde" scale="0.1"/>
+			<vox pos="0.0094 0.122 -0.09" file="MOD/models/deserteagle.vox" object="slidede" scale="0.071428571428"/>
+			<vox pos="0.009 0.122 -0.1833" file="MOD/models/deserteagle.vox" object="barrelde" scale="0.071428571428"/>
+		</body>
+		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.0 0.05 0.0" rot="0.0 90.0 0.0"/>
+		<location name="tp_run_rh" tags="name=tp_run_rh ik_hand" pos="0.0 0.05 0.0" rot="0.0 90.0 0.0"/>
+		<location name="tp_crouch_rh" tags="name=tp_crouch_rh ik_hand" pos="0.0 0.05 0.0" rot="0.0 90.0 0.0"/>
+		<location name="tp_action_lh" tags="name=tp_action_lh ik_hand" pos="0.0 0.0 0.0" rot="0.0 90.0 0.0"/>
+		<location name="tp_run_lh" tags="name=tp_run_lh ik_hand" pos="0.0 0.0 0.0" rot="0.0 90.0 0.0"/>
+		<location name="tp_crouch_lh" tags="name=tp_crouch_lh ik_hand" pos="0.0 0.0 0.0" rot="0.0 90.0 0.0"/>
+		<location name="muzzle" tags="name=muzzle" pos="0.0133 0.17 -0.31" rot="0 0 0"/>
+		<location name="sight" tags="name=sight" pos="0.0133 0.06 -0.32" rot="0 0 0"/>
+	</group>
+</group>
+

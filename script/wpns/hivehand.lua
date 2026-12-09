@@ -29,12 +29,8 @@ C_HL1_HRNTGUN.recoilPosDecay  = 0.01 -- multiplier for recoil pos decay. Lower i
 
 function C_HL1_HRNTGUN:Sounds()
 	return {
-		{"hks0.ogg", "sv", "fire"},
+		{"ag_fire0.ogg", "sv", "fire"},
 	}
-end
-
-function C_HL1_HRNTGUN:GetMuzzleFlashSprite()
-	C_HL1_HRNTGUN.flashSPR = LoadSpriteExternal(self.modID, "gfx/mp5_flash.png")
 end
 
 --=========================================================================
@@ -58,8 +54,6 @@ function C_HL1_HRNTGUN:PrimaryAttack()
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(1, 1.25), GetRandomFloat(-0.6, 0.6), 0))
 		end
-
-		self:muzzleFlash(self.muzzleTrans, 0.3)
 	else
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 10)
 	end

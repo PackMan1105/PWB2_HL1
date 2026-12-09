@@ -42,7 +42,7 @@ function C_HL1_SG:Sounds()
 end
 
 function C_HL1_SG:GetMuzzleFlashSprite()
-	C_HL1_SG.flashSPR = LoadSpriteExternal(self.modID, "gfx/mp5_flash.png")
+	C_HL1_SG.flashSPR = LoadSpriteExternal(self.modID, "gfx/pistol_flash.png")
 end
 
 --=========================================================================

@@ -1,0 +1,36 @@
+<group name="instance=MOD/models/xml/python.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
+	<group name="eye_space">
+		<location name="fp_action" tags="name=fp_action" pos="0.18 -0.433 -0.85" rot="7.5 7 3"/>
+		<location name="fp_secaction" tags="name=fp_secaction" pos="-0.02 -0.32 -1.6" rot="2.0 0.0 0.0"/>
+		<location name="fp_run" tags="name=fp_run" pos="0.2 -0.35 -0.8" rot="20.0 40.0 0.0"/>
+		<location name="tp_action" tags="name=tp_action" pos="0.2 -0.4 -0.5"/>
+		<location name="tp_secaction" tags="name=tp_secaction" pos="0.0 -0.2 -0.5"/>
+		<location name="tp_run" tags="name=tp_run" pos="0.1 -0.5 -0.3" rot="20.4 44.1 -22.5"/>
+		<location name="tp_crouch" tags="name=tp_crouch" pos="0.2 -0.4 -0.4" rot="20.4 64.1 -22.5"/>
+	</group>
+	<group name="tool_space">
+		<body dynamic="false">
+			<vox pos="0.01 0.02 0.08" file="MOD/models/python.vox" object="receiver" scale="0.1"/>
+			<vox pos="0.005 0.07875 -0.2225" rot="2.5" file="MOD/models/python.vox" object="laser" scale="0.11"/>
+			<vox pos="0.01 0.16 0.025" file="MOD/models/python.vox" object="cylinder" scale="0.1"/>
+			<vox pos="0.005 0.2075 -0.15" rot="5.0 0.0 0.0" file="MOD/models/python.vox" object="barrel1" scale="0.1"/>
+			<vox pos="0.005 0.1725 -0.15" rot="3 0.0 0.0" file="MOD/models/python.vox" object="barrel2" scale="0.1"/>
+			<vox pos="0.0075 0.2825 -0.2341" file="MOD/models/python.vox" object="frontsight_new" scale="0.05"/>
+			<vox pos="-0.0085 0.2475 0.08" rot="0 0 5" file="MOD/models/python.vox" object="backsight1" scale="0.075"/>
+			<vox pos="-0.0047 0.2475 0.0725" rot="0.0 180.0 5.0" file="MOD/models/python.vox" object="backsight1" scale="0.075"/>
+			<vox pos="0.0283 0.2475 0.0725" rot="0.0 180.0 5.0" file="MOD/models/python.vox" object="backsight1" scale="0.075"/>
+			<vox pos="0.0245 0.2475 0.08" rot="0 0 5" file="MOD/models/python.vox" object="backsight1" scale="0.075"/>
+		</body>
+		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.0 0.15 0.1" rot="0.0 90.0 0.0"/>
+		<location name="tp_secaction_rh" tags="name=tp_secaction_rh ik_hand" pos="0.0 0.15 0.1" rot="0.0 90.0 0.0"/>
+		<location name="tp_run_rh" tags="name=tp_run_rh ik_hand" pos="0.0 0.15 0.1" rot="0.0 90.0 0.0"/>
+		<location name="tp_crouch_rh" tags="name=tp_crouch_rh ik_hand" pos="0.0 0.15 0.1" rot="0.0 90.0 0.0"/>
+		<location name="tp_action_lh" tags="name=tp_action_lh ik_hand" pos="0.0 0.1 0.15" rot="0.0 90.0 0.0"/>
+		<location name="tp_secaction_lh" tags="name=tp_secaction_lh ik_hand" pos="0.0 0.1 0.15" rot="0.0 90.0 0.0"/>
+		<location name="tp_run_lh" tags="name=tp_run_lh ik_hand" pos="0.0 0.1 0.15" rot="0.0 90.0 0.0"/>
+		<location name="tp_crouch_lh" tags="name=tp_crouch_lh ik_hand" pos="0.0 0.1 0.15" rot="0.0 90.0 0.0"/>
+		<location name="muzzle" tags="name=muzzle" pos="0.01 0.25 -0.265" rot="0 0 0"/>
+		<location name="sight" tags="name=sight" pos="0.01 0.11 -0.295" rot="0 0 0"/>
+	</group>
+</group>
+

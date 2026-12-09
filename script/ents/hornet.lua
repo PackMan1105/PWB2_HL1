@@ -29,7 +29,7 @@ local HORNET_BUZZ_VOLUME = 0.2
 
 function E_HL1_HORNET:Sounds()
     return {
-        {"ag_buzz0.ogg", "cl", "buzz"},
+        {"ag_buzz0.ogg", "sv", "buzz"},
         {"ag_hornethit0.ogg", "sv", "hit"}
     }
 end
@@ -91,7 +91,7 @@ function E_HL1_HORNET:MultiThink()
     ParticleCollide(0)
     ParticleGravity(0)
     for i=1, 2 do
-        SpawnParticle(self.origin, VecScale(self.velocity, 0.66), 0.66)
+        SpawnParticle(self.origin, VecScale(self.velocity, 0.33), 0.66)
     end
 
     self.nextThink = 0

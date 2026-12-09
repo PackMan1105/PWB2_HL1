@@ -72,7 +72,7 @@ function C_HL1_M727:PrimaryAttack()
 			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_556.xml", FSFX_BRASS)
 		end
 
-		self:muzzleFlash(self.muzzleTrans, 0.4)
+		self:muzzleFlash(self.muzzleTrans, 0.5)
 	else
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end

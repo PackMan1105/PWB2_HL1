@@ -72,7 +72,7 @@ function C_HL1_MP5:PrimaryAttack()
 			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_9mm.xml", FSFX_BRASS)
 		end
 
-		self:muzzleFlash(self.muzzleTrans, 0.3)
+		self:muzzleFlash(self.muzzleTrans, 0.5)
 	else
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
@@ -110,7 +110,7 @@ function C_HL1_MP5:SecondaryAttack()
 			self:MDL_PunchAng(Vec(GetRandomFloat(3, 5), 0, GetRandomFloat(-10, -5)))
 		end
 
-		self:muzzleFlash(m203_transform, 0.5)
+		self:muzzleFlash(m203_transform, 0.6)
 
 		self.ammoAltTotal = self.ammoAltTotal - 1
 	else
