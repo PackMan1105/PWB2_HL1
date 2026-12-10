@@ -37,6 +37,7 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
             'pistol',
             'python',
             'deagle',
+            'sniper',
             'shotgun',
             'rpg',
             'hivehand'
