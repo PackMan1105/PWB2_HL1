@@ -37,14 +37,8 @@ end
 
 function E_HL1_ROCKET:Spawn()
     if client then
-        if not E_HL1_ROCKET.flare then
-            E_HL1_ROCKET.flare = {}
-            for i=1, 4 do
-                E_HL1_ROCKET.flare[i] = LoadSpriteExternal(self.modID, "gfx/flare" .. i .. ".png")
-            end
-        end
-
         self.curFlare = 1
+        self.thrustactive = false
     end
 
     self.think = self.Ignite
@@ -54,6 +48,8 @@ function E_HL1_ROCKET:Spawn()
 end
 
 function E_HL1_ROCKET:Ignite()
+    if client then self.thrustactive = true return end
+
     self.gravityMult = 0.0
 
     self.velocity = self.idealVel
@@ -61,48 +57,10 @@ function E_HL1_ROCKET:Ignite()
     self.think = self.FlyThink
 
     self.startFlightTime = GetTime()
-    self.nextTrajectoryCall = GetTime()
     self.nextThink = GetTime() + 0.1
 end
 
 function E_HL1_ROCKET:FlyThink()
-    if self.nextTrajectoryCall < GetTime() then
-        self:Trajectory()
-    end
-
-    if client then
-        PlayLoop(self.snds["fly"], self.origin)
-
-        PointLight(self.origin, 1, 1, 1, 4)
-
-        ParticleReset()
-        ParticleRadius(0.2, 0.5)
-        ParticleAlpha(5, 0, "easein")
-        ParticleTile(1)
-        ParticleColor(0.8, 0.8, 0.8)
-        ParticleCollide(0)
-        ParticleGravity(-0.1)
-        for i=1, 2 do
-            SpawnParticle(self.origin, Vec(), 0.66)
-        end
-
-        -- make it FPS dependent WHO CARES
-        self.curFlare = self.curFlare + 1 + GetRandomInt(0, 3)
-        if self.curFlare > 5 then
-            self.curFlare = self.curFlare - 5
-        end
-
-        if self.curFlare ~= 5 then
-            local t = Transform(self.origin, GetCameraTransform().rot)
-
-            DrawSprite(E_HL1_ROCKET.flare[self.curFlare], t, 2, 2, 1, 1, 1, 1.0, true, true, true)
-        end
-    end
-
-    self.nextThink = 0 -- tick
-end
-
-function E_HL1_ROCKET:Trajectory()
     local vecTarget = VecNormalize(self.velocity)
     local vecDir
     local flDist, flMax, flDot
@@ -129,12 +87,13 @@ function E_HL1_ROCKET:Trajectory()
     local flSpeed = VecLength(self.velocity)
     --if (GetTime() - self.startFlightTime) < 1.0 then -- broken in orginal?
         self.velocity = VecAdd(VecScale(self.velocity, 0.2), VecScale(vecTarget, (flSpeed * 0.8 + 10.16)))
+        --[[
         if self.waterlevel == 3 then
             -- go slow underwater
             if VecLength(self.velocity) > 7.62 then
                 self.velocity = VecScale(VecNormalize(self.velocity), 7.62)
             end
-        elseif VecLength(self.velocity) > 50.8 then
+        else]]if VecLength(self.velocity) > 50.8 then
             self.velocity = VecScale(VecNormalize(self.velocity), 50.8)
         end
     --end
@@ -144,12 +103,14 @@ function E_HL1_ROCKET:Trajectory()
         return
     end
 
-    self.nextTrajectoryCall = GetTime() + 0.1
+    self.nextThink = GetTime() + 0.1
 end
 
 function E_HL1_ROCKET:Explode()
-    if server then
-        Explosion(self.origin, 2, self.owner)
+    Explosion(self.origin, 2, self.owner)
+
+    if self.rpg then
+        self.rpg:ClientWpnCall(0, "ConfirmDetonation")
     end
 
     self:DeleteThis()
@@ -171,6 +132,18 @@ function E_HL1_ROCKET.Fire(ownerRPG, transform, owner)
     local rocket = baseEnt:Create(E_HL1_ROCKET, transform.pos, Vec(x, y, z), owner)
 
     rocket:MDL_SET_SV(LoadXML_External(m203_XML, E_HL1_ROCKET.modID), 1)
+
+    if client then
+        if not E_HL1_ROCKET.flare then
+            E_HL1_ROCKET.flare = {}
+            for i=1, 4 do
+                E_HL1_ROCKET.flare[i] = LoadSpriteExternal(E_HL1_ROCKET.modID, "gfx/flare" .. i .. ".png")
+            end
+        end
+
+        return rocket
+    end
+
     rocket.collideRadius = 0.02
     rocket.rpg = ownerRPG
 

@@ -23,11 +23,11 @@ C_HL1_RPG.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 							  FWPN_CLICK_SEC) -- Weapon flags
 C_HL1_RPG.snds  = 0 -- Prechached SFX list, set on INIT
 
+C_HL1_RPG.cl_rockets = {}
+
 -- override initVars to add new variables
 function C_HL1_RPG:initVars(owner)
 	baseWeap.initVars(self, owner)
-
-	self.rocket = 0
 
 	self.laser = true
 
@@ -85,7 +85,8 @@ function C_HL1_RPG:PrimaryAttack()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
-	self.rocket = E_HL1_ROCKET.Fire(self, Transform(self.muzzleTrans.pos, self.eyeTrans.rot), self.owner).slot
+	local rocket = E_HL1_ROCKET.Fire(self, Transform(self.muzzleTrans.pos, self.eyeTrans.rot), self.owner)
+	if client then table.insert(C_HL1_RPG.cl_rockets, rocket) end
 
 	baseWeap.DepleteAmmo(self, 1)
 
@@ -148,20 +149,14 @@ function C_HL1_RPG:tickPlayer_cl()
 	end
 end
 
+-- Rocket tells us when to reload
+function C_HL1_RPG:ConfirmDetonation()
+	self.nextFire = GetTime() + 1
+	self.pumpTime = GetTime() + 0.75
+end
+
 function C_HL1_RPG:ShouldWeaponIdle() return true end
-
 function C_HL1_RPG:WeaponIdle()
-	if self.rocket ~= 0 then -- rocket has been fired
-		if GLOBAL_SPAWNED_ENTITIES[self.rocket] == nil then
-			self.rocket = 0
-
-			if client then
-				self.nextFire = GetTime() + 1
-				self.pumpTime = GetTime() + 0.75
-			end
-		end
-	end
-
 	if self.laser and self.eyeTrans then
 		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
 
@@ -182,6 +177,46 @@ function C_HL1_RPG:WeaponIdle()
 			t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
 
 			DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
+		end
+	end
+end
+
+-- Do rocket client effects now that rockets are serversided
+function C_HL1_RPG:Tick()
+	if self.isLocal then
+		for k, rocket in pairs(C_HL1_RPG.cl_rockets) do
+			if rocket.body > 0 and rocket.thrustactive then
+				-- make it FPS dependent WHO CARES
+				rocket.curFlare = rocket.curFlare + 1 + GetRandomInt(0, 3)
+				if rocket.curFlare > 5 then
+					rocket.curFlare = rocket.curFlare - 5
+				end
+
+				local origin = GetBodyTransform(rocket.body).pos
+				if not IsHandleValid(rocket.body) then rocket = nil
+				else
+					PlayLoop(E_HL1_ROCKET.snds["fly"], origin)
+
+					PointLight(origin, 1, 1, 1, 4)
+
+					ParticleReset()
+					ParticleRadius(0.2, 0.5)
+					ParticleAlpha(5, 0, "easein")
+					ParticleTile(1)
+					ParticleColor(0.8, 0.8, 0.8)
+					ParticleCollide(0)
+					ParticleGravity(-0.1)
+					for i=1, 2 do
+						SpawnParticle(origin, Vec(), 0.66)
+					end
+
+					if self.curFlare ~= 5 then
+						local t = Transform(origin, GetCameraTransform().rot)
+
+						DrawSprite(E_HL1_ROCKET.flare[rocket.curFlare], t, 2, 2, 1, 1, 1, 1.0, true, true, true)
+					end
+				end
+			end
 		end
 	end
 end
