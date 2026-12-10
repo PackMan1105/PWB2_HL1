@@ -184,7 +184,7 @@ end
 -- Do rocket client effects now that rockets are serversided
 function C_HL1_RPG:Tick()
 	if self.isLocal then
-		for k, rocket in pairs(C_HL1_RPG.cl_rockets) do
+		for _, rocket in pairs(C_HL1_RPG.cl_rockets) do
 			if rocket.body > 0 and rocket.thrustactive then
 				-- make it FPS dependent WHO CARES
 				rocket.curFlare = rocket.curFlare + 1 + GetRandomInt(0, 3)
