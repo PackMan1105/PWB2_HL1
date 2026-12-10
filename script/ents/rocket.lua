@@ -127,7 +127,7 @@ function E_HL1_ROCKET:Trajectory()
     end
 
     local flSpeed = VecLength(self.velocity)
-    if true or (GetTime() - self.startFlightTime) < 1.0 then -- broken in orginal?
+    --if (GetTime() - self.startFlightTime) < 1.0 then -- broken in orginal?
         self.velocity = VecAdd(VecScale(self.velocity, 0.2), VecScale(vecTarget, (flSpeed * 0.8 + 10.16)))
         if self.waterlevel == 3 then
             -- go slow underwater
@@ -137,8 +137,7 @@ function E_HL1_ROCKET:Trajectory()
         elseif VecLength(self.velocity) > 50.8 then
             self.velocity = VecScale(VecNormalize(self.velocity), 50.8)
         end
-    else
-    end
+    --end
 
     if self.startFlightTime + 10 <= GetTime() then
         self:Explode()
