@@ -52,10 +52,13 @@ end
 
 function C_OP4_BFG:Sounds()
 	return {
-		{"hks0.ogg", "sv", "fire"},
-		{"hkgl.ogg", "sv", "altfire"},
-		{"hkr.ogg",  "cl", "reload", 	 false, false, 4},
-		{"hkr.ogg",  "cl", "reloadLoop", true,  false, 4}
+		{"displacer_fire.ogg", 			  "sv", "fire"},
+		{"displacer_teleport_player.ogg", "sv", "altfire"},
+		{"displacer_self.ogg",  		  "sv", "endpoint"},
+
+		{"displacer_fail.ogg",  "cl", "fail",  false, false, 4},
+		{"displacer_spin.ogg",  "cl", "spin1", true,  false, 4},
+		{"displacer_spin2.ogg", "cl", "spin2", true,  false, 4},
 	}
 end
 
