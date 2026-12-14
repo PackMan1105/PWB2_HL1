@@ -27,12 +27,17 @@ C_OP4_M40.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 							  FWPN_CLICK_SEC) -- Weapon flags
 C_OP4_M40.snds  = 0 -- Prechached SFX list, set on INIT
 
+
+C_OP4_M40.scope = 0 -- Precached below
+
 -- override initVars to add new variables
 function C_OP4_M40:initVars(owner)
 	baseWeap.initVars(self, owner)
 
 	self.scoped = false
 	self.pumpTime = math.huge
+
+	C_OP4_M40.scope = LoadPathExternal(self.modID, "gfx/scope.png")
 end
 
 --=========================================================================
@@ -98,6 +103,7 @@ function C_OP4_M40:PrimaryAttack()
 			self:MDL_PunchAng(Vec(10, 0, 0))
 		end
 
+		-- Doesn't have one in the original
 		self:muzzleFlash(self.muzzleTrans, 0.5)
 
 		if self.ammoLoaded > 1 then
@@ -171,4 +177,15 @@ function C_OP4_M40:Reload()
 	else
 		PlaySound(self.snds[self.ammoLoaded == 0 and "reloadEmpty" or "reload"], GetPlayerPos(self.owner), 1)
 	end
+end
+
+function C_OP4_M40:Draw()
+	if self.scoped then
+		UiPush()
+			UiTranslate(UiCenter(), UiMiddle())
+			UiAlign("center middle")
+			UiImage(C_OP4_M40.scope)
+		UiPop()
+	end
+	baseWeap.Draw(self)
 end

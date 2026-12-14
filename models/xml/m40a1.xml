@@ -1,8 +1,8 @@
 <group name="instance=MOD/prefab/m40a1.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
 	<group name="eye_space">
-		<location name="fp_action" tags="name=fp_action" pos="0.25 -0.4 -0.4" rot="2.5 3.5 0.0"/>
-		<location name="fp_secaction" tags="name=fp_secaction" pos="0.0 -0.4 -0.4" rot="0.0 0.0 0.0"/>
-		<location name="fp_run" tags="name=fp_run" pos="0.1 -0.6 -0.4" rot="20.0 40.0 0.0"/>
+		<location name="fp_action" tags="name=fp_action" pos="0.25 -0.3 -0.4" rot="2.5 3.5 0.0"/>
+		<location name="fp_secaction" tags="name=fp_secaction" pos="0.0 -0.3 -0.4" rot="0.0 0.0 0.0"/>
+		<location name="fp_run" tags="name=fp_run" pos="0.1 -0.5 -0.4" rot="20.0 40.0 0.0"/>
 		<location name="tp_action" tags="name=tp_action" pos="0.2 -0.5 -0.3"/>
 		<location name="tp_secaction" tags="name=tp_secaction" pos="0.0 -0.2 -0.4"/>
 		<location name="tp_run" tags="name=tp_run" pos="0.1 -0.6 -0.3" rot="20.4 44.1 -22.5"/>
@@ -10,13 +10,20 @@
 	</group>
 	<group name="tool_space">
 		<body dynamic="false">
-			<vox pos="0.04 -0.12 -0.44" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="gun" scale="0.4"/>
-			<vox pos="-0.02 -0.04 -0.24" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="side" scale="0.4"/>
-			<vox pos="-0.02 0.1 -0.38" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="shroud" scale="0.4"/>
-			<vox pos="0.02 0.1 -0.38" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="shroud" scale="0.4"/>
-			<vox pos="0.02 -0.04 -0.24" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="side" scale="0.4"/>
-			<vox pos="0.0 -0.04 0.2" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="stock" scale="0.4"/>
-			<vox pos="0.014 0.16 -0.296" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="scope" scale="0.125"/>
+			<vox pos="0.0 -0.06 -0.28" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="gun" scale="0.4"/>
+			<vox pos="0.0205 0.04 -0.538" rot="90" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="slope2" scale="0.175"/>
+			<vox pos="0.0 -0.156 -0.16" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="magandtrig" scale="0.4"/>
+			<vox pos="0.005 -0.036 -0.196" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="2" scale="0.3"/>
+			<vox pos="0.003 -0.008 -0.382" rot="5" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="slope" scale="0.35"/>
+			<vox pos="-0.017 -0.02 -0.321" rot="0 -3" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="side" scale="0.4"/>
+			<vox pos="0.019 -0.02 -0.317" rot="0 3" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="side" scale="0.4"/>
+			<vox pos="0.02 -0.08 -0.04" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="grip" scale="0.4"/>
+			<vox pos="-0.02 -0.08 -0.04" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="grip" scale="0.4"/>
+			<vox pos="0.02 0.074 -0.476" rot="0 0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="barrel" scale="0.4"/>
+			<vox pos="0.052 0.074 -0.18" rot="30.0 90.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="bolt" scale="0.2"/>
+			<vox pos="0.0 -0.08 0.16" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="stock" scale="0.4"/>
+			<vox pos="0.0 0.044 -0.16" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="patch" scale="0.4"/>
+			<vox pos="0.014 0.126 -0.264" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m40a1.vox" object="scope" scale="0.1"/>
 		</body>
 		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.05 -0.05 -0.05" rot="0.0 90.0 -35.0"/>
 		<location name="tp_secaction_rh" tags="name=tp_secaction_rh ik_hand" pos="0.05 -0.05 -0.05" rot="0.0 90.0 -35.0"/>

@@ -85,15 +85,15 @@ function E_HL1_ROCKET:FlyThink()
     end
 
     local flSpeed = VecLength(self.velocity)
-    --if (GetTime() - self.startFlightTime) < 1.0 then -- broken in orginal?
+    --if (GetTime() - self.startFlightTime) < 1.0 then -- does nothing in original?
         self.velocity = VecAdd(VecScale(self.velocity, 0.2), VecScale(vecTarget, (flSpeed * 0.8 + 10.16)))
-        --[[
-        if self.waterlevel == 3 then
+
+        if IsPointInWater(self.origin) then
             -- go slow underwater
             if VecLength(self.velocity) > 7.62 then
                 self.velocity = VecScale(VecNormalize(self.velocity), 7.62)
             end
-        else]]if VecLength(self.velocity) > 50.8 then
+        elseif VecLength(self.velocity) > 50.8 then
             self.velocity = VecScale(VecNormalize(self.velocity), 50.8)
         end
     --end

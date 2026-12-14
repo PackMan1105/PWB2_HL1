@@ -57,8 +57,8 @@ function E_HL1_HORNET:Spawn()
         self.flySpeed = HORNET_ORANGE_SPEED
     end
 
-    self.think = self.StartTrack
     self.touch = self.DieTouch
+    self.think = self.StartTrack
     self.nextThink = GetTime() + 0.1
 
     self.enemy = -1 -- Player number
@@ -73,7 +73,21 @@ function E_HL1_HORNET:StartTrack()
     self.nextTrack = GetTime() + 0.1
 end
 
+function E_HL1_HORNET:StartDart()
+    self.nextTrack = math.huge
+    self.stopAttack = GetTime() + 4
+
+    self.touch = self.DieTouch
+    self.think = self.MultiThink
+    self.nextThink = GetTime() + 0.1
+end
+
 function E_HL1_HORNET:MultiThink()
+    if GetTime() > self.stopAttack then
+        self:DeleteThis()
+        return
+    end
+
     if self.nextTrack <= GetTime() then
         self:TrackTarget()
     end
@@ -101,11 +115,6 @@ function E_HL1_HORNET:TrackTarget()
     local vecFlightDir
     local vecDirToEnemy
     local flDelta
-
-    if GetTime() > self.stopAttack then
-        self:DeleteThis()
-        return
-    end
 
     if self.enemy == -1 or GetPlayerHealth(self.enemy) <= 0 then
         -- Get new enemy
@@ -242,18 +251,12 @@ end
 --=========================================================================
 
 function E_HL1_HORNET.Fire(transform, owner)
-    -- gave up on networking it properly, kept desyncing
-    if client then CurEntSlot = CurEntSlot + 1 return end
-
     local x, y, z = GetQuatEuler(transform.rot)
 
     local rocket = baseEnt:Create(E_HL1_HORNET, transform.pos, Vec(x, y, z), owner)
 
     rocket.collideRadius = 0.1 -- TO-DO: hacked attempt to replicate bounding box
     rocket.gravityMult = 0
-    local angThrow = TransformToParentVec(transform, Vec(0, 0, -1))
-
-    rocket.velocity = VecScale(angThrow, 6.35)
 
     return rocket
 end
