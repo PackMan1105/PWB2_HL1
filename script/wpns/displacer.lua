@@ -14,8 +14,8 @@ C_OP4_BFG.toolName = "Displacer Cannon" -- Shown in killfeed
 C_OP4_BFG.toolSlot = 6
 C_OP4_BFG.toolPos  = 1			-- placement in the hud column
 
-C_OP4_BFG.ammoLoadedMax    = -1					 -- Max clip 	 	-- -1 for no clip (pulls from reserve)
-C_OP4_BFG.ammoAltLoadedMax = 3 				 	 -- Max alt clip 	-- -1 for no clip (pulls from reserve)
+C_OP4_BFG.ammoLoadedMax    = WEAPON_NOCLIP		 -- Max clip 	 	-- -1 for no clip (pulls from reserve)
+C_OP4_BFG.ammoAltLoadedMax = WEAPON_NOCLIP 		 -- Max alt clip 	-- -1 for no clip (pulls from reserve)
 C_OP4_BFG.ammoPickupSize   = 2					 -- Defaults to full mag
 
 C_OP4_BFG.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
@@ -57,8 +57,10 @@ function C_OP4_BFG:Sounds()
 		{"displacer_self.ogg",  		  "sv", "endpoint"},
 
 		{"displacer_fail.ogg",  "cl", "fail",  false, false, 4},
-		{"displacer_spin.ogg",  "cl", "spin1", true,  false, 4},
-		{"displacer_spin2.ogg", "cl", "spin2", true,  false, 4},
+		{"displacer_spin.ogg",  "cl", "spin1_loop", true,  false, 4},
+		{"displacer_spin2.ogg", "cl", "spin2_loop", true,  false, 4},
+		{"displacer_spin.ogg",  "cl", "spin1", false, false, 4},
+		{"displacer_spin2.ogg", "cl", "spin2", false, false, 4},
 	}
 end
 
@@ -170,14 +172,23 @@ function C_OP4_BFG:FireThink()
 	baseWeap.DepleteAmmo(self, 1)
 
 	if client then
+		self:MDL_PunchPos(Vec(0.0, 0.2, 0.3))
+
 		if self.isLocal then
-			client.VFX_DynLight(self.owner, 15, 1, Vec(0.36, 0.5, 0.063), Vec(), "muzzle")
+			client.VFX_DynLight(self.owner, 15, 1, Vec(0.36, 0.5, 0.063), self.muzzleTrans)
+
+			client.PUNCH_Reset()
+			client.PUNCH_Axis(1, 4)
+
+			self:MDL_PunchAng(Vec(10, 0, 0))
 
 			self:ServerWpnCall("FireThink")
 		end
+	else
+		PlayFireSound(self.snds["fire"], self.eyeTrans.pos, 50)
 	end
 
-	-- Fire ball here
+	E_OP4_BALL.Fire(self.eyeTrans, self.owner)
 
 	self.think = function () end
 end
@@ -209,6 +220,7 @@ function C_OP4_BFG:AltFireThink(sv_foundSpawn)
 			-- Teleport the Player
 			if self.isLocal then
 				self:ServerWpnCall("AltFireThink", spawns[chosenSpawn])
+				DebugPrint("CL SPAWN: " .. spawns[chosenSpawn] .. " " .. VecStr(GetLocationTransform(spawns[chosenSpawn]).pos))
 			end
 
 			-- Cool VFX
@@ -223,16 +235,21 @@ function C_OP4_BFG:AltFireThink(sv_foundSpawn)
 			end
 		end
 	else
+		shared.seed = GetRandomInt(0, 10000)
 		-- Teleport the Player
 		local playerVel = GetPlayerVelocity(self.owner)
 
 		local trans = GetLocationTransform(sv_foundSpawn)
-
+		DebugPrint("SPAWN: " .. sv_foundSpawn .. " " .. VecStr(trans.pos))
 		SetPlayerTransform(trans, self.owner)
 		SetPlayerVelocity(playerVel, self.owner)
 
 		PlayFireSound(self.snds["altfire"], trans.pos, 50)
 	end
+
+	E_OP4_BALL.FireDir(self.eyeTrans.pos, Vec(0,-1,0), self.owner)
+
+	self.think = function () end
 end
 
 function C_OP4_BFG:WeaponIdle()
@@ -243,7 +260,7 @@ function C_OP4_BFG:tickPlayer_cl()
 	baseWeap.tickPlayer_cl(self)
 
 	if self.nextThink <= GetTime() then
-		self.think()
+		self:think()
 	end
 end
 
@@ -251,6 +268,6 @@ function C_OP4_BFG:tickPlayer_sv()
 	baseWeap.tickPlayer_sv(self)
 
 	if self.nextThink <= GetTime() then
-		self.think()
+		self:think()
 	end
 end

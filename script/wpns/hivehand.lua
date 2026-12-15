@@ -139,7 +139,6 @@ end
 
 -- Regen ammo
 function C_HL1_HRNTGUN:Update()
-	DebugPrint((server and "server" or "client") .. " " .. CurEntSlot)
 	if client then return end
 
 	local changed

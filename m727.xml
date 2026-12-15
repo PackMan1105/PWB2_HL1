@@ -1,0 +1,37 @@
+<group name="instance=MOD/models/xml/m727.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
+	<group name="eye_space">
+		<location name="fp_action" tags="name=fp_action" pos="0.21 -0.39 -0.575" rot="5.5 7.5 -5"/>
+		<location name="fp_run" tags="name=fp_run" pos="0.25 -0.5 -0.53" rot="20.0 40.0 0.0"/>
+		<location name="tp_action" tags="name=tp_action" pos="0.2 -0.5 -0.1"/>
+		<location name="tp_run" tags="name=tp_run" pos="0.0 -0.6 0" rot="20.4 44.1 -22.5"/>
+		<location name="tp_crouch" tags="name=tp_crouch" pos="0.2 -0.5 -0.25" rot="20.4 64.1 -22.5"/>
+	</group>
+	<group name="tool_space">
+		<body dynamic="false">
+			<vox pos="-0.02 -0.06 -0.37" rot="0.0 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="gun" scale="0.1"/>
+			<vox pos="-0.02 -0.005 0.2" rot="0.0 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="stock" scale="0.1"/>
+			<vox pos="-0.02 0.14 -0.01" rot="0.0 0.0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="magtube" scale="0.4"/>
+			<vox pos="-0.02 0.23294 -0.63197" rot="50 0.0 0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="frontsight" scale="0.1"/>
+			<vox name="trigger" pos="-0.025 0.08 -0.1575" rot="105 0.0 0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="magtube" scale="0.1"/>
+			<vox pos="-0.0025 0.1575 -0.185" rot="0.0 0.0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="sidetube2" scale="0.25"/>
+			<vox pos="-0.03 0.196 -0.055" rot="15 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="chargehandle" scale="0.2"/>
+			<group name="forward assist" pos="-0.0015 0.193 -0.1">
+				<vox pos="0.001 -0.027 0.02" rot="0 15.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="assist_1" scale="0.175"/>
+				<vox pos="0.0118 -0.026 0.05645" rot="0 15.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="assist_2" scale="0.15"/>
+			</group>
+			<vox pos="-0.02 -0.02 -0.58" rot="0.0 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="m203" scale="0.1"/>
+			<vox pos="-0.02 0.15 -0.6225" rot="0.0 0.0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="barrel" scale="0.25"/>
+			<vox pos="-0.0125 0.153 -0.9525" rot="0.0 0.0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="compensator" scale="0.1"/>
+			<vox pos="-0.02 -0.0745 -0.2635" rot="7 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m727.vox" object="mag" scale="0.15"/>
+		</body>
+		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.0 0.0 -0.05" rot="0.0 90.0 0.0"/>
+		<location name="tp_run_rh" tags="name=tp_run_rh ik_hand" pos="0.0 0.0 -0.05" rot="0.0 90.0 0.0"/>
+		<location name="tp_crouch_rh" tags="name=tp_crouch_rh ik_hand" pos="0.0 0.0 -0.05" rot="0.0 90.0 0.0"/>
+		<location name="tp_action_lh" tags="name=tp_action_lh ik_hand" pos="-0.01 0.02 -0.52" rot="-90.0 0.0 0.0"/>
+		<location name="tp_run_lh" tags="name=tp_run_lh ik_hand" pos="-0.01 0.02 -0.52" rot="-90.0 15.9 0.0"/>
+		<location name="tp_crouch_lh" tags="name=tp_crouch_lh ik_hand" pos="-0.01 0.02 -0.52" rot="-90.0 15.9 0.0"/>
+		<location name="muzzle" tags="name=muzzle" pos="-0.01 0.17 -1" rot="0 0 0"/>
+		<location name="m203" tags="name=m203" pos="-0.01 0.055 -0.9" rot="0 0 0"/>
+	</group>
+</group>
+
