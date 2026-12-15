@@ -33,6 +33,10 @@ local DisplacerMode = {
 	FIRED = 3
 }
 
+-- Guesses
+local ROTATIONS_PRIM = 5
+local ROTATIONS_SEC = 3
+
 -- override initVars to add new variables
 function C_OP4_BFG:initVars(owner)
 	baseWeap.initVars(self, owner)
@@ -43,6 +47,14 @@ function C_OP4_BFG:initVars(owner)
 	self.mode = 0
 
 	self.startTime = math.huge
+
+	if self.isLocal then
+		self.body = nil
+		self.cylinder = nil
+		self.cylTransform = nil
+		self.cylAngle = 0.0
+		self.TargetCylAngle = 0.0
+	end
 end
 
 
@@ -54,7 +66,7 @@ function C_OP4_BFG:Sounds()
 	return {
 		{"displacer_fire.ogg", 			  "sv", "fire"},
 		{"displacer_teleport_player.ogg", "sv", "altfire"},
-		{"displacer_self.ogg",  		  "sv", "endpoint"},
+		{"displacer_self.ogg",  		  "sv", "endpoint"}, -- IMPLEMENT
 
 		{"displacer_fail.ogg",  "cl", "fail",  false, false, 4},
 		{"displacer_spin.ogg",  "cl", "spin1_loop", true,  false, 4},
@@ -89,8 +101,14 @@ function C_OP4_BFG:SpinupThink()
 	if self.mode == DisplacerMode.STARTED then
 		self.mode = DisplacerMode.SPINNING_UP
 
-		-- START SPINNING HERE
-		-- since spinning will be handled with math, this might be useless
+		self.cylAngle = self.TargetCylAngle
+		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_PRIM
+
+		if self.isLocal	then
+			self:PlayFollowingSound(self.snds["spin1_loop"], 1.577)
+		else
+			PlaySound(self.snds["spin1"], GetPlayerPos(self.owner), 1)
+		end
 
 		self.startTime = GetTime()
 	end
@@ -110,8 +128,14 @@ function C_OP4_BFG:AltSpinupThink()
 	if self.mode == DisplacerMode.STARTED then
 		self.mode = DisplacerMode.SPINNING_UP
 
-		-- START SPINNING HERE
-		-- since spinning will be handled with math, this might be useless
+		self.cylAngle = self.TargetCylAngle
+		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_SEC
+
+		if self.isLocal	then
+			self:PlayFollowingSound(self.snds["spin2_loop"], 1.577)
+		else
+			PlaySound(self.snds["spin2"], GetPlayerPos(self.owner), 1)
+		end
 
 		self.startTime = GetTime()
 	end
@@ -258,6 +282,30 @@ end
 
 function C_OP4_BFG:tickPlayer_cl()
 	baseWeap.tickPlayer_cl(self)
+
+	if self.isLocal then -- spin
+		-- This can't be done (non-wastefully) using the keyframe system
+		-- Animate Slide
+		local GunBody = GetToolBody()
+		local voxSize = 0.01
+		local attach = Transform(Vec(0.5*voxSize, 0.5*voxSize, 0))
+		if self.body ~= GunBody then
+			self.body = GunBody
+			-- Slide is the second shape in vox file. Remember original position in attachment frame
+			local shapes = GetBodyShapes(GunBody)
+			self.cylinder = shapes[2]
+			self.cylTransform = GetShapeLocalTransform(self.cylinder)
+		end
+
+		-- Not optimal for this specific weapon
+		if self.cylinder ~= 0 and self.TargetCylAngle ~= self.cylAngle then
+			self.cylAngle = Lerp(self.cylAngle, self.TargetCylAngle, 10*GLOBAL_DT)
+			attach.rot = QuatEuler(0, 0, -self.cylAngle)
+
+			local t = TransformToParentTransform(attach, self.cylTransform)
+			SetShapeLocalTransform(self.cylinder, t)
+		end
+	end
 
 	if self.nextThink <= GetTime() then
 		self:think()
