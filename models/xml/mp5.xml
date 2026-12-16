@@ -8,8 +8,17 @@
 	</group>
 	<group name="tool_space">
 		<body dynamic="false">
-			<vox pos="0.02 -0.06 -0.31" rot="0.0 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="gun" scale="0.1"/>
-			<vox pos="0.02 -0.2 -0.24" rot="0.0 0.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="mag" scale="0.1"/>
+			<vox pos="0.02 0.0 -0.23" rot="0.0 0.0 0.0" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="gun" scale="0.1"/>
+			<vox pos="0.02 0.135 -0.15" rot="0.0 0.0 30" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="side_tube" scale="0.4"/>
+			<vox pos="0.02 0.135 -0.15" rot="0.0 0.0 60" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="side_tube" scale="0.4" mirrorx="false" mirrory="false" mirrorz="false"/>
+			<vox pos="0.02 -0.0447 -0.0324" rot="-20 0.0 0.0" texture="12 0.2" file="MOD/models/mp5.vox" object="grip_rot" scale="0.1"/>
+			<vox pos="0.03 0.21 -0.48" rot="0.0 0.0 45" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="sight" scale="0.075"/>
+			<vox pos="0.009 0.21 -0.48" rot="0.0 -180.0 45.0" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="sight" scale="0.075"/>
+			<vox pos="0.05 0.115 -0.38" rot="0.0 0.0 45" texture="12 0.1" file="MOD/models/mp5.vox" object="foregrip" scale="0.1"/>
+			<vox pos="0.0333 0.1175 -0.5875" rot="0.0 0.0 45" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="barrel2" scale="0.175"/>
+			<vox pos="0.02 -0.2 -0.24" rot="0.0 0.0 0.0" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="mag" scale="0.1"/>
+			<vox pos="0.03 0.231 -0.48" rot="-180.0 0.0 -45.0" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="sight" scale="0.075"/>
+			<vox pos="0.009 0.231 -0.48" rot="180.0 180.0 -45.0" texture="12 0.1" blendtexture="3 0.1" file="MOD/models/mp5.vox" object="sight" scale="0.075"/>
 		</body>
 		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.0 0.0 -0.05" rot="0.0 90.0 0.0"/>
 		<location name="tp_run_rh" tags="name=tp_run_rh ik_hand" pos="0.0 0.0 -0.05" rot="0.0 90.0 0.0"/>

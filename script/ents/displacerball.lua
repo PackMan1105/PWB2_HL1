@@ -346,6 +346,7 @@ function E_OP4_BALL:Draw()
     self.distortTime = self.distortTime + GLOBAL_DT
 
     local x, y, dist = UiWorldToPixel(self.origin)
+    if dist<0 then return end
 
     local referenceDistance = 10
     self.referenceScale = math.abs(math.sin(1.4 * math.pi * self.distortTime ^ 0.33333))

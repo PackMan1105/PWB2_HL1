@@ -105,7 +105,7 @@ function C_OP4_BFG:SpinupThink()
 		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_PRIM
 
 		if self.isLocal	then
-			self:PlayFollowingSound(self.snds["spin1_loop"], 1.577)
+			self:PlayFollowingSound(self.snds["spin1_loop"], 1.1547)
 		else
 			PlaySound(self.snds["spin1"], GetPlayerPos(self.owner), 1)
 		end
@@ -132,7 +132,7 @@ function C_OP4_BFG:AltSpinupThink()
 		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_SEC
 
 		if self.isLocal	then
-			self:PlayFollowingSound(self.snds["spin2_loop"], 1.577)
+			self:PlayFollowingSound(self.snds["spin2_loop"], 1)
 		else
 			PlaySound(self.snds["spin2"], GetPlayerPos(self.owner), 1)
 		end

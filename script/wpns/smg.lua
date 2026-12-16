@@ -8,7 +8,7 @@ C_HL1_MP5 = {} -- goes in GLOBAL_WEAPONS
 -- These don't need redefined in a weapon if a var is just the default value found in baseWeap
 
 C_HL1_MP5.model	 = "mp5.xml" 			 -- Path to the XML model file
-C_HL1_MP5.casingOrg = Vec(0.0, 0.13, -0.21) -- Where casings are ejected
+C_HL1_MP5.casingOrg = Vec(0.0, 0.13, -0.23) -- Where casings are ejected
 
 C_HL1_MP5.toolID   = "pwb2_hl1smg"  -- Used by the engine. Lowercase and no spaces
 C_HL1_MP5.toolName = "9mm AR" -- Shown in killfeed
@@ -128,7 +128,7 @@ function C_HL1_MP5:Reload()
 
 	if self.isLocal then
 		self:PlayFollowingSound(self.snds["reloadLoop"], 1.366)
-		self:KF_SetAnim(C_HL1_MP5.ANIM_RELOAD)
+		--self:KF_SetAnim(C_HL1_MP5.ANIM_RELOAD)
 	else
 		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)
 	end
