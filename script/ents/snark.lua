@@ -24,8 +24,12 @@ local rocket_XML = [[
 
 function E_HL1_SNARK:Sounds()
     return {
-        --{"ag_buzz0.ogg", "sv", "buzz"},
-        --{"ag_hornethit0.ogg", "sv", "hit"}
+        {"sqk_blast1.ogg",  "sv", "explode"},
+        {"sqk_die1.ogg",    "sv", "die"},
+        {"sqk_deploy1.ogg", "sv", "bite"},
+        {"sqk_hunt1.ogg",   "sv", "hunt1"},
+        {"sqk_hunt2.ogg",   "sv", "hunt2"},
+        {"sqk_hunt3.ogg",   "sv", "hunt3"},
     }
 end
 
@@ -55,7 +59,6 @@ function E_HL1_SNARK:Spawn()
 
     self.enemy = -1 -- Player number
 
-    self.nextBounceSFX = 0
     self.nextHit = 0
     self.nextAttack = 0
 
@@ -79,7 +82,7 @@ end
 function VectorAngles(forward)
     local tmp, yaw, pitch
 
-    if forward[1] == 0 and forward[0] == 0 then
+    if forward[2] == 0 and forward[1] == 0 then
 
         yaw = 0
         if forward[2] > 0 then
@@ -88,13 +91,13 @@ function VectorAngles(forward)
             pitch = 90
         end
     else
-        yaw = (math.atan2(forward[1], forward[0]) * 180 / math.pi)
+        yaw = (math.atan2(forward[2], forward[1]) * 180 / math.pi)
         if yaw < 0 then
             yaw = yaw + 360
         end
 
-        tmp = math.sqrt(forward[0]*forward[0] + forward[1]*forward[1])
-        pitch = (math.atan2(-forward[2], tmp) * 180 / math.pi)
+        tmp = math.sqrt(forward[1]*forward[1] + forward[2]*forward[2])
+        pitch = (math.atan2(-forward[3], tmp) * 180 / math.pi)
         if pitch < 0 then
             pitch = pitch + 360
         end
@@ -105,6 +108,26 @@ end
 
 function E_HL1_SNARK:Killed()
     -- TO-DO: alien blood vfx here
+    PlaySound(self.snds["explode"], self.origin, 0.35)
+
+    -- this def doesn't work
+    local radiusHU = self.pevDMG * 2.5
+    local radiusMeters = radiusHU/39.37
+
+    for id in Players() do
+        local playerPos = TransformToParentPoint(GetPlayerTransform(id), Vec(0, 1))
+        local dist = VecLength(VecSub(self.origin, playerPos))
+        if dist <= radiusHU then
+            local pHit = QueryRaycast(playerPos, VecNormalize(VecSub(self.origin, playerPos)), dist+0.1)
+            if not pHit then
+                dist = dist * 39.37
+                local falloff = self.pevDMG / radiusHU
+                local flAdjustedDamage = self.pevDMG - (dist * falloff)
+                if flAdjustedDamage > 0 then ApplyPlayerDamage(id, flAdjustedDamage/100, C_HL1_SNARK.toolID, self.actualOwner) end
+            end
+        end
+    end
+
     self:DeleteThis()
 end
 
@@ -148,13 +171,12 @@ function E_HL1_SNARK:HuntThink()
 
 	-- squeek if it's about time blow up
 	if (self.stopAttack - GetTime() <= 0.5) and (self.stopAttack - GetTime() >= 0.3) then
-        -- "squeek/sqk_die1.wav"
-        --PlaySound(self.snds["die"], self.origin, 1, true, GetRandomFloat(1, 1.63))
+        PlaySound(self.snds["die"], self.origin, 0.4, true, GetRandomFloat(1, 1.63))
     end
 
 	-- higher pitch as squeeker gets closer to detonation time
-	local flpitch = 155.0 - 60.0 * ((self.stopAttack - GetTime()) / SQUEEK_DETONATE_DELAY)
-	flpitch = math.max(80, flpitch)
+	local flpitch = (155.0 - 60.0 * ((self.stopAttack - GetTime()) / SQUEEK_DETONATE_DELAY)) / 100
+	flpitch = math.max(0.8, flpitch)
 
 	if self.enemy ~= -1 then
 		if self:FVisible(self.enemy) then
@@ -188,7 +210,7 @@ function E_HL1_SNARK:HuntThink()
     end
 	self.posPrev = VecCopy(self.origin)
 
-	--self.angles = VectorAngles(self.velocity)
+	self.angles = VectorAngles(self.velocity)
 	self.angles[3] = 0
 	self.angles[1] = 0
 end
@@ -211,7 +233,7 @@ function E_HL1_SNARK:SuperBounceTouch()
 		return end
 
 	-- higher pitch as squeeker gets closer to detonation time
-	local flpitch = 155.0 - 60.0 * ((self.stopAttack - GetTime()) / SQUEEK_DETONATE_DELAY)
+	local flpitch = (155.0 - 60.0 * ((self.stopAttack - GetTime()) / SQUEEK_DETONATE_DELAY)) / 100
 
 	if plyrHit > -1 and self.nextAttack < GetTime() then
 		-- attack!
@@ -223,21 +245,12 @@ function E_HL1_SNARK:SuperBounceTouch()
         self.pevDMG = self.pevDMG + SQUEEK_DETONATE_DMG
 
         -- make bite sound
-        PlaySound(self.snds["bite"], self.origin, 1, true, flpitch) -- sqk_deploy1.wav
+        PlaySound(self.snds["bite"], self.origin, 0.3, true, flpitch)
         self.nextAttack = GetTime() + 0.5
 	end
 
 	self.nextHit = GetTime() + 0.1
 	self.nextHunt = GetTime()
-
-    -- No limits in teardown, useless
-	if IsMultiplayer() then
-		-- in multiplayer, we limit how often snarks can make their bounce sounds to prevent overflows.
-		if GetTime() < self.nextBounceSFX then
-			-- too soon!
-			return
-		end
-	end
 
     local onGround = QueryRaycast(self.origin, Vec(0,-1,0), 0.1, 0)
 	if not onGround then
@@ -245,15 +258,13 @@ function E_HL1_SNARK:SuperBounceTouch()
 		local flRndSound = GetRandomFloat(0, 1)
 
 		if flRndSound <= 0.33 then
-            --PlaySound(self.snds["hunt1"], self.origin, 1, true, flpitch)
+            PlaySound(self.snds["hunt1"], self.origin, 0.3, true, flpitch)
 		elseif flRndSound <= 0.66 then
-			--PlaySound(self.snds["hunt2"], self.origin, 1, true, flpitch)
+			PlaySound(self.snds["hunt2"], self.origin, 0.3, true, flpitch)
 		else
-			--PlaySound(self.snds["hunt3"], self.origin, 1, true, flpitch)
+			PlaySound(self.snds["hunt3"], self.origin, 0.3, true, flpitch)
         end
 	end
-
-	self.nextBounceSFX = GetTime() + 0.5 -- half second.
 end
 
 function E_HL1_SNARK:PHYS_QuerySettings()
