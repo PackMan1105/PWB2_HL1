@@ -5,8 +5,8 @@ E_HL1_SNARK = {}
 
 local rocket_XML = [[
 <group name="instance=MOD/models/xml/gren_m203.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
-	<body tags="hlgrenade" dynamic="false">
-		<vox tags="nomerge unbreakable" pos="0 0 0" rot="0.0 0.0 0.0" texture="17 0.7" blendtexture="4 0.2" collide="false" file="MOD/models/snark.vox" scale="0.6"/>
+	<body dynamic="false">
+		<vox pos="0 -0.2 0" rot="0.0 0.0 0.0" texture="17 0.7" blendtexture="4 0.2" collide="true" file="MOD/models/snark.vox"/>
 	</body>
 </group>
 ]]
@@ -69,41 +69,10 @@ function E_HL1_SNARK:Spawn()
     self.vecTarget = Vec()
 
     self.posPrev = self.origin
-end
 
-function VecEqual(vec1, vec2)
-	for i=1, 3 do
-		if vec1[i] ~= vec2[i] then return false end
-	end
-
-	return true
-end
-
-function VectorAngles(forward)
-    local tmp, yaw, pitch
-
-    if forward[2] == 0 and forward[1] == 0 then
-
-        yaw = 0
-        if forward[2] > 0 then
-            pitch = 270
-        else
-            pitch = 90
-        end
-    else
-        yaw = (math.atan2(forward[2], forward[1]) * 180 / math.pi)
-        if yaw < 0 then
-            yaw = yaw + 360
-        end
-
-        tmp = math.sqrt(forward[1]*forward[1] + forward[2]*forward[2])
-        pitch = (math.atan2(-forward[3], tmp) * 180 / math.pi)
-        if pitch < 0 then
-            pitch = pitch + 360
-        end
-    end
-
-    return Vec(pitch, yaw, 0)
+    local mask = GetPlayerParam("CollisionMask", self.actualOwner)
+    SetShapeCollisionFilter(GetBodyShapes(self.body)[1], 255-mask, 255-mask)
+    SetBodyDynamic(self.body, false)
 end
 
 function E_HL1_SNARK:Killed()
@@ -127,6 +96,9 @@ function E_HL1_SNARK:Killed()
             end
         end
     end
+    local dir = VecNormalize(self.velocity)
+    server.YellowBloodDecal(self.origin, dir, 0.66, self.body)
+    ClientCall(0, "client.YellowBloodParticles", self.origin, dir, 1)
 
     self:DeleteThis()
 end
@@ -135,7 +107,7 @@ function E_HL1_SNARK:HuntThink()
 	self.nextThink = GetTime() + 0.1
 
 	-- explode when ready
-	if GetTime() >= self.stopAttack then
+	if GetTime() >= self.stopAttack or IsBodyBroken(self.body) then
 		self:Killed()
 		return
     end
@@ -167,6 +139,17 @@ function E_HL1_SNARK:HuntThink()
 		-- find target, bounce a bit towards it.
 		--Look(512)
 		self.enemy = self:BestEnemy()
+        if self.enemy ~= -1 then
+            local mask = GetPlayerParam("CollisionMask", self.enemy)
+            if mask == 255 then
+                mask = 1 -- hack to not break bullet collision
+                SetPlayerParam("CollisionMask", mask, self.enemy)
+            end
+
+            SetShapeCollisionFilter(GetBodyShapes(self.body)[1], 255-mask, 255-mask)
+
+            --DebugPrint("MASK: " .. mask)
+        end
     end
 
 	-- squeek if it's about time blow up
@@ -189,11 +172,7 @@ function E_HL1_SNARK:HuntThink()
 
         flAdj = math.min(1.2, flAdj)
 
-		DebugPrint("think : enemy")
-
-		DebugPrint(flVel .. " " .. VecStr(self.vecTarget) .. " " .. self.enemy)
-
-		self.velocity = VecAdd(VecScale(self.velocity, flAdj), VecScale(self.vecTarget, 7.62))
+		self.velocity = VecAdd(VecScale(self.velocity, flAdj), VecScale(self.vecTarget, 8))
 	end
 
     local onGround = QueryRaycast(self.origin, Vec(0,-1,0), 0.1, 0)
@@ -210,7 +189,7 @@ function E_HL1_SNARK:HuntThink()
     end
 	self.posPrev = VecCopy(self.origin)
 
-	self.angles = VectorAngles(self.velocity)
+	--self.angles = VectorAngles(self.velocity)
 	self.angles[3] = 0
 	self.angles[1] = 0
 end
@@ -239,7 +218,6 @@ function E_HL1_SNARK:SuperBounceTouch()
 		-- attack!
 
 		-- TO-DO: make sure it's me who has touched them (instead of getting hit)
-        DebugPrint("hit enemy")
 
         ApplyPlayerDamage(plyrHit, 0.2, "Snark", self.actualOwner)
         self.pevDMG = self.pevDMG + SQUEEK_DETONATE_DMG
@@ -279,7 +257,7 @@ function E_HL1_SNARK:BestEnemy()
     local toreturn = -1
     local forward = VecNormalize(self.velocity)
     for p in Players() do
-        if p ~= self.owner then
+        if p ~= self.owner and GetPlayerHealth(p) > 0 then
             local to = VecSub(GetPlayerPos(p), self.origin)
             local dot = VecDot(forward, VecNormalize(to))
 
@@ -320,7 +298,133 @@ function E_HL1_SNARK.Fire(transform, owner)
 
     local rocket = baseEnt:Create(E_HL1_SNARK, transform.pos, Vec(x, y, z), owner)
 
-    rocket.collideRadius = 0.1 -- TO-DO: hacked attempt to replicate bounding box
+    rocket.collideRadius = 0.3 -- TO-DO: hacked attempt to replicate bounding box
 
     return rocket
+end
+
+function server.YellowBloodDecal(pos, dir, damage, ignore)
+	local count = 1
+	local noise = 0.1
+	if damage < 0.1 then
+		noise = 0.3
+		count = 2
+	elseif damage < 0.25 then
+		noise = 0.35
+		count = 5
+	elseif damage > 0.8 then
+		noise = 0.6
+		count = 13
+	else
+		noise = 0.45
+		count = 8
+	end
+
+	-- Impact for animators
+	Paint(pos, GetRandomFloat(0.166, 0.3), "spraycan", GetRandomFloat(0.2, 0.3))
+
+	for i=0, count do
+		local newdir = VecNormalize(VecAdd(VecAdd(dir, GetRandomDirection(noise)), VecScale(GetGravity(), 0.025)))
+
+		if ignore ~= nil then QueryRejectBody(ignore) end
+		local bloodhit, blooddist = QueryRaycast(pos, newdir, 5.5)
+
+		if bloodhit ~= 0 and blooddist > 0.33 then
+			local splatDist = blooddist
+			if splatDist > 1 then splatDist = 1 end
+			local chance = GetRandomFloat(0.75, 1.0) * 1/splatDist * splatDist / 2
+			Paint(VecAdd(pos, VecScale(newdir, blooddist)), GetRandomFloat(0.166, 0.3), "spraycan", chance)
+		end
+	end
+
+	local newestdir = VecNormalize(VecAdd(dir, VecScale(GetGravity(), 0.025)))
+	if ignore ~= nil then QueryRejectBody(ignore) end
+	local bigbloodhit, bigblooddist = QueryRaycast(pos, newestdir, 4)
+
+	if bigbloodhit ~= 0 then
+		local splatDist = bigblooddist
+		if splatDist > 1 then splatDist = 1 end
+		local chance = splatDist/1
+		Paint(VecAdd(pos, VecScale(dir, bigblooddist)), 0.5, "spraycan", chance)
+	end
+end
+
+function client.YellowBloodParticles(pos, dir, damage)
+	local impactsize = damage
+	if impactsize > 0.4 then
+		impactsize = 0.4
+	end
+
+	local size = impactsize/5
+	size = clamp(size, 0.02, 0.035)
+
+	local blooddir = VecScale(dir, -1)
+
+	local dropsize = damage/3
+
+	ParticleReset()
+	ParticleRadius(dropsize)
+	ParticleAlpha(5, 0, "easein")
+	ParticleTile(5)
+	ParticleStretch(10)
+	ParticleColor(0.780, 0.765, 0.2157)
+	ParticleCollide(0)
+	for i=0, 4 do
+		ParticleGravity(GetRandomFloat(-5, -10))
+		local direct = VecAdd(blooddir, GetRandomDirection(0.25))
+		SpawnParticle(pos, VecScale(direct, GetRandomFloat(0.8, 3.0)), 0.75)
+	end
+
+	ParticleReset()
+	ParticleAlpha(1.0, 0, "linear", 0, 0.5)
+	ParticleColor(0.780, 0.765, 0.2157)
+	ParticleDrag(0.0)
+	ParticleRadius(0.05)
+	ParticleTile(1)
+	ParticleStretch(1)
+	ParticleSticky(0.1)
+	local rand = math.random -- precache it for that sweet succulent 0.0001 ms saved
+	for i=1, 100 do
+		local offset = Vec(-1.0 + 2.0 * rand(), -1.0 + 2.0 * rand(), -1.0 + 2.0 * rand())
+		offset = VecNormalize(offset)
+		offset = VecScale(offset, 0.1)
+
+		ParticleGravity(-5.0 + rand() * -5.0)
+		SpawnParticle(VecAdd(pos, offset), VecScale(offset, 15.0), 1 + rand()^2 * 1.55)
+	end
+end
+
+function VecEqual(vec1, vec2)
+	for i=1, 3 do
+		if vec1[i] ~= vec2[i] then return false end
+	end
+
+	return true
+end
+
+function VectorAngles(forward) -- TO-DO: broken
+    local tmp, yaw, pitch
+
+    if forward[2] == 0 and forward[1] == 0 then
+
+        yaw = 0
+        if forward[2] > 0 then
+            pitch = 270
+        else
+            pitch = 90
+        end
+    else
+        yaw = (math.atan2(forward[2], forward[1]) * 180 / math.pi)
+        if yaw < 0 then
+            yaw = yaw + 360
+        end
+
+        tmp = math.sqrt(forward[1]*forward[1] + forward[2]*forward[2])
+        pitch = (math.atan2(-forward[3], tmp) * 180 / math.pi)
+        if pitch < 0 then
+            pitch = pitch + 360
+        end
+    end
+
+    return Vec(pitch, yaw, 0)
 end

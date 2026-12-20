@@ -5,7 +5,7 @@ E_HL1_HORNET = {}
 
 local rocket_XML = [[
 <group name="instance=MOD/models/xml/gren_m203.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
-	<body tags="hlgrenade" dynamic="false">
+	<body dynamic="false">
 		<vox tags="nomerge unbreakable" pos="0 0 0" rot="0.0 0.0 0.0" texture="17 0.7" blendtexture="4 0.2" collide="false" file="MOD/models/rpg.vox" object="rocket" scale="0.2"/>
 	</body>
 </group>
