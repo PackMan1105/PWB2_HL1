@@ -27,8 +27,8 @@ C_HL1_357.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 C_HL1_357.snds  = 0 -- Prechached SFX list, set on INIT
 
 -- override initVars to add new variables
-function C_HL1_357:initVars()
-	baseWeap.initVars(self)
+function C_HL1_357:createVariables()
+	baseWeap.createVariables(self)
 
 	self.laser = false
 end
@@ -97,7 +97,7 @@ function C_HL1_357:PrimaryFire()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
@@ -187,8 +187,33 @@ function C_HL1_357:WeaponIdle()
 	end
 end
 
+function C_HL1_357:Tick()
+	if server then return end
+
+	if self.laser and self.eyeTrans then
+		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
+
+		QueryInclude("player")
+		QueryRejectPlayer(self.owner)
+		local _, dist = QueryRaycast(self.eyeTrans.pos, forward, 150, 0, true)
+
+		if client then
+			local t = Transform()
+			if self.isLocal and not GetBool("game.thirdperson") then
+				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, clamp(dist-0.5, 0, 10)))
+			else
+				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, math.max(dist-0.33, 0)))
+			end
+
+			t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
+
+			DrawSprite(baseWeap.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
+		end
+	end
+end
+
 function C_HL1_357:Reload()
-	if not self:DefaultReload(2) then return end
+	if not self:ReloadStart(2) then return end
 
 	if self.isLocal then
 		--self:KF_SetAnim(self.ammoLoaded == 0 and C_HL1_G17.ANIM_RELOADEMPTY or C_HL1_G17.ANIM_RELOAD)

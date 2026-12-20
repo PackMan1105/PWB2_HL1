@@ -40,8 +40,8 @@ local ROTATIONTIME_SPIN = 0.001 ^ (1.0 / 2 --[[TIME TO TRANSITION]])
 local ROTATIONTIME_FIRE = 0.001 -- time was 1, so it cancelled
 
 -- override initVars to add new variables
-function C_OP4_BFG:initVars()
-	baseWeap.initVars(self)
+function C_OP4_BFG:createVariables()
+	baseWeap.createVariables(self)
 
 	self.think = function () end
 	self.nextThink = math.huge
@@ -94,9 +94,9 @@ end
 function C_OP4_BFG:Holster()
 	if server then
 		if self.think == self.SpinupThink then
-			baseWeap.DepleteAmmo(self, 1)
+			self:DepleteAmmo(1)
 		elseif self.think == self.AltSpinupThink then
-			baseWeap.DepleteAmmo(self, 3)
+			self:DepleteAmmo(3)
 		end
 	end
 
@@ -201,7 +201,7 @@ function C_OP4_BFG:SecondaryFire()
 end
 
 function C_OP4_BFG:FireThink()
-	baseWeap.DepleteAmmo(self, 1)
+	self:DepleteAmmo(1)
 
 	if client then
 		self:MDL_PunchPos(Vec(0.0, 0.2, 0.3))
@@ -232,7 +232,7 @@ function C_OP4_BFG:FireThink()
 end
 
 function C_OP4_BFG:AltFireThink(sv_foundSpawn)
-	baseWeap.DepleteAmmo(self, 3)
+	self:DepleteAmmo(3)
 
 	if client then
 		self:MDL_PunchPos(Vec(0.0, 0.2, 0.3))

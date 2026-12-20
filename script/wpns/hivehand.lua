@@ -24,8 +24,8 @@ C_HL1_HRNTGUN.snds  = 0 -- Prechached SFX list, set on INIT
 C_HL1_HRNTGUN.recoilPosDecay  = 0.01 -- multiplier for recoil pos decay. Lower is slower, higher is faster
 
 -- override initVars to add new variables
-function C_HL1_HRNTGUN:initVars()
-	baseWeap.initVars(self)
+function C_HL1_HRNTGUN:createVariables()
+	baseWeap.createVariables(self)
 
 	self.nextRecharge = 0
 end
@@ -68,11 +68,11 @@ function C_HL1_HRNTGUN:PrimaryFire()
 		origin = VecAdd(origin, VecScale(forward, 0.4064))
 		origin = VecAdd(origin, VecScale(right, 0.2032))
 		origin = VecAdd(origin, VecScale(up, -0.3048))
-		DebugPrint(VecStr(origin) .. " " .. VecStr(self.eyeTrans.pos))
+
 		self:FireProjectilePlayer(1, Transform(origin, self.eyeTrans.rot), 0)
 	end
 
-	baseWeap.DepleteAmmo(self, 1)
+	self:DepleteAmmo(1)
 
 	self.nextFire = self:GetNextFireDelay(0.25)
 	self.nextAltFire = self.nextFire
@@ -101,7 +101,7 @@ function C_HL1_HRNTGUN:SecondaryFire()
 		self:FireProjectilePlayer(1, self.muzzleTrans, 0, true)
 	end
 
-	baseWeap.DepleteAmmo(self, 1)
+	self:DepleteAmmo(1)
 
 	self.nextFire = self:GetNextFireDelay(0.1)
 	self.nextAltFire = self.nextFire

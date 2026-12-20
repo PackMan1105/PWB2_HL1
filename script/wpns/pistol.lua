@@ -16,7 +16,7 @@ C_HL1_G17.toolSlot = 3
 C_HL1_G17.toolPos  = 1			-- placement in the hud column
 
 C_HL1_G17.ammoLoadedMax    = 17					 -- Max clip 	 	-- -1 for no clip (pulls from reserve)
-C_HL1_G17.ammoAltLoadedMax = WEAPON_NOCLIP 	 -- Max alt clip 	-- -1 for no clip (pulls from reserve)
+C_HL1_G17.ammoAltLoadedMax = WEAPON_NOCLIP 	     -- Max alt clip 	-- -1 for no clip (pulls from reserve)
 C_HL1_G17.ammoPickupSize   = C_HL1_G17.ammoLoadedMax -- Defaults to full mag
 C_HL1_G17.dmg_world		   = 0.4				 -- Size of hole in meters
 C_HL1_G17.dmg_plyr		   = 0.12				 -- 0.0-1.0
@@ -48,7 +48,7 @@ end
 --=========================================================================
 
 -- This weapon is very bad networking wise.
--- 
+
 function C_HL1_G17:Deploy()
 	if self.isLocal and self.ammoLoaded == 0 then
 		self:KF_SetAnim(C_HL1_G17.ANIM_EMPTYIDLE)
@@ -62,7 +62,6 @@ function C_HL1_G17:PrimaryFire()
 	end
 end
 
-function C_HL1_G17:SV_DontFireAltCond() 	return false end
 function C_HL1_G17:SecondaryFire()
 	self:Shoot(0.1, 0.2)
 end
@@ -100,7 +99,7 @@ function C_HL1_G17:Shoot(flSpread, flCycleTime)
 		self:muzzleFlash(self.muzzleTrans, 0.25)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, flSpread, 100)
 
@@ -111,7 +110,7 @@ function C_HL1_G17:Shoot(flSpread, flCycleTime)
 end
 
 function C_HL1_G17:Reload()
-	if not self:DefaultReload(1.5) then return end
+	if not self:ReloadStart(1.5) then return end
 
 	if self.isLocal then
 		self:KF_SetAnim(self.ammoLoaded == 0 and C_HL1_G17.ANIM_RELOADEMPTY or C_HL1_G17.ANIM_RELOAD)

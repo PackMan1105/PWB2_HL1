@@ -77,7 +77,7 @@ function C_HL1_MP5:PrimaryFire()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_5DEGREES, 100)
 
@@ -124,7 +124,7 @@ function C_HL1_MP5:SecondaryFire()
 end
 
 function C_HL1_MP5:Reload()
-	if not self:DefaultReload(1.5) then return end
+	if not self:ReloadStart(1.5) then return end
 
 	if self.isLocal then
 		self:PlaySound_Following(self.snds["reloadLoop"], 1.366)

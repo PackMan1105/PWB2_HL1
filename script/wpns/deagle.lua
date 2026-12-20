@@ -27,8 +27,8 @@ C_OP4_357.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 C_OP4_357.snds  = 0 -- Prechached SFX list, set on INIT
 
 -- override initVars to add new variables
-function C_OP4_357:initVars()
-	baseWeap.initVars(self)
+function C_OP4_357:createVariables()
+	baseWeap.createVariables(self)
 
 	self.laser = true
 end
@@ -98,7 +98,7 @@ function C_OP4_357:PrimaryFire()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	local spread = 0.1
 	if self.laser == true then
@@ -185,7 +185,7 @@ function C_OP4_357:WeaponIdle()
 end
 
 function C_OP4_357:Reload()
-	if not self:DefaultReload(1.5) then return end
+	if not self:ReloadStart(1.5) then return end
 
 	if self.isLocal then
 		self:KF_SetAnim(self.ammoLoaded == 0 and C_OP4_357.ANIM_RELOADEMPTY or C_OP4_357.ANIM_RELOAD)

@@ -31,8 +31,8 @@ C_OP4_M40.snds  = 0 -- Prechached SFX list, set on INIT
 C_OP4_M40.scope = 0 -- Precached below
 
 -- override initVars to add new variables
-function C_OP4_M40:initVars()
-	baseWeap.initVars(self)
+function C_OP4_M40:createVariables()
+	baseWeap.createVariables(self)
 
 	self.scoped = false
 	self.pumpTime = math.huge
@@ -113,7 +113,7 @@ function C_OP4_M40:PrimaryFire()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
@@ -142,11 +142,11 @@ function C_OP4_M40:SecondaryFire()
 	end
 end
 
-function C_OP4_M40:ShouldAlwaysRunIdle() return true end
-
 function C_OP4_M40:WeaponIdle()
 	self.playEmptySound = true
+end
 
+function C_OP4_M40:Tick()
 	if client and self.pumpTime <= GetTime() then
 		PlaySound(self.snds["bolt"], self.muzzleTrans.pos)
 		self.pumpTime = math.huge
@@ -164,7 +164,7 @@ function C_OP4_M40:WeaponIdle()
 end
 
 function C_OP4_M40:Reload()
-	if not self:DefaultReload(self.ammoLoaded == 0 and 4.1 or 2.32) then return end
+	if not self:ReloadStart(self.ammoLoaded == 0 and 4.1 or 2.32) then return end
 
 	if self.isLocal then
 		if self.ammoLoaded == 0 then

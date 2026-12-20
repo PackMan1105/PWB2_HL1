@@ -103,7 +103,7 @@ function C_HL1_SG:PrimaryFire()
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 300, 0.1)
 	end
 
-	baseWeap.DepleteAmmo(self, 1, 1)
+	self:DepleteAmmo(1, 1)
 
 	self:FireBulletsPlayer(6, self.eyeTrans.pos, GLOBAL_10DEGREES, 80)
 
@@ -165,7 +165,7 @@ function C_HL1_SG:SecondaryFire()
 		PlayFireSound(self.snds["fireAlt"], self.muzzleTrans.pos, 300, 0.1)
 	end
 
-	baseWeap.DepleteAmmo(self, 2, 2)
+	self:DepleteAmmo(2, 2)
 
 	self:FireBulletsPlayer(12, self.eyeTrans.pos, GLOBAL_10DEGREES, 80)
 

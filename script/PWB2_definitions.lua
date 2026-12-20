@@ -41,7 +41,8 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
             'shotgun',
             'rpg',
             'hivehand',
-            'displacer'
+            'displacer',
+            'snark'
         },
 
         wpnUtil = { -- Files containing helper functions for weapons (is loaded after weapons) (anim files use this)
@@ -54,7 +55,8 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
         ents = { -- Files containing entity defintions (script/ents/file)
             'rocket',
             'hornet',
-            'displacerball'
+            'displacerball',
+            'snark'
         },
 
         -- LOADED AFTER MAIN PWB2 FILES (Base weapon/entity and keyframe animmator)

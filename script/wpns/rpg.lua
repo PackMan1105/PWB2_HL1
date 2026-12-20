@@ -26,8 +26,8 @@ C_HL1_RPG.snds  = 0 -- Prechached SFX list, set on INIT
 C_HL1_RPG.cl_rockets = {}
 
 -- override initVars to add new variables
-function C_HL1_RPG:initVars()
-	baseWeap.initVars(self)
+function C_HL1_RPG:createVariables()
+	baseWeap.createVariables(self)
 
 	self.laser = true
 
@@ -88,7 +88,7 @@ function C_HL1_RPG:PrimaryFire()
 	local rocket = E_HL1_ROCKET.Fire(self, Transform(self.muzzleTrans.pos, self.eyeTrans.rot), self.owner)
 	if client then table.insert(C_HL1_RPG.cl_rockets, rocket) end
 
-	baseWeap.DepleteAmmo(self, 1)
+	self:DepleteAmmo(1)
 
 	self.nextFire = math.huge
 	self.nextAltFire = GetTime() + 0.5
@@ -155,32 +155,6 @@ function C_HL1_RPG:ConfirmDetonation()
 	self.pumpTime = GetTime() + 0.75
 end
 
-function C_HL1_RPG:ShouldAlwaysRunIdle() return true end
-function C_HL1_RPG:WeaponIdle()
-	if self.laser and self.eyeTrans then
-		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
-
-		QueryInclude("player")
-		QueryRejectPlayer(self.owner)
-		local _, dist = QueryRaycast(self.eyeTrans.pos, forward, 200, 0, true)
-
-		self.laserHitPos = VecAdd(self.eyeTrans.pos, VecScale(forward, dist))
-
-		if client then
-			local t = Transform()
-			if self.isLocal and not GetBool("game.thirdperson") then
-				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, clamp(dist-0.5, 0, 10)))
-			else
-				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, math.max(dist-0.33, 0)))
-			end
-
-			t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
-
-			DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
-		end
-	end
-end
-
 -- Do rocket client effects now that rockets are serversided
 function C_HL1_RPG:Tick()
 	if self.isLocal then
@@ -216,6 +190,31 @@ function C_HL1_RPG:Tick()
 						DrawSprite(E_HL1_ROCKET.flare[rocket.curFlare], t, 2, 2, 1, 1, 1, 1.0, true, true, true)
 					end
 				end
+			end
+		end
+	end
+
+	if client then
+		if self.laser and self.eyeTrans then
+			local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
+
+			QueryInclude("player")
+			QueryRejectPlayer(self.owner)
+			local _, dist = QueryRaycast(self.eyeTrans.pos, forward, 200, 0, true)
+
+			self.laserHitPos = VecAdd(self.eyeTrans.pos, VecScale(forward, dist))
+
+			if client then
+				local t = Transform()
+				if self.isLocal and not GetBool("game.thirdperson") then
+					t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, clamp(dist-0.5, 0, 10)))
+				else
+					t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, math.max(dist-0.33, 0)))
+				end
+
+				t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
+
+				DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
 			end
 		end
 	end

@@ -48,7 +48,7 @@ function E_HL1_HORNET:Spawn()
 
     self.gravityMult = 0
 
-    self.stopFire = GetTime() + 3.5
+    self.stopAttack = GetTime() + 3.5
 
     if GetRandomInt(1, 5) <= 2 then
         self.hornetType = HORNET_TYPE_RED
@@ -76,7 +76,7 @@ end
 
 function E_HL1_HORNET:StartDart()
     self.nextTrack = math.huge
-    self.stopFire = GetTime() + 4
+    self.stopAttack = GetTime() + 4
 
     self.touch = self.DieTouch
     self.think = self.MultiThink
@@ -84,7 +84,7 @@ function E_HL1_HORNET:StartDart()
 end
 
 function E_HL1_HORNET:MultiThink()
-    if GetTime() > self.stopFire then
+    if GetTime() > self.stopAttack then
         self:DeleteThis()
         return
     end
@@ -218,12 +218,18 @@ end
 function E_HL1_HORNET:BestEnemy()
     local closest = math.huge
     local toreturn = -1
+    local forward = VecNormalize(self.velocity)
     for p in Players() do
         if p ~= self.owner then
-            local dist = VecLength(VecSub(GetPlayerPos(p), self.origin))
-            if dist < closest then
-                closest = dist
-                toreturn = p
+            local to = VecSub(GetPlayerPos(p), self.origin)
+            local dot = VecDot(forward, VecNormalize(to))
+
+            if dot >= 0.9 then
+                local dist = VecLength(to)
+                if dist < closest then
+                    closest = dist
+                    toreturn = p
+                end
             end
         end
     end
