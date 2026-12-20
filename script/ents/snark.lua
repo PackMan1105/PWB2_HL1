@@ -6,7 +6,7 @@ E_HL1_SNARK = {}
 local rocket_XML = [[
 <group name="instance=MOD/models/xml/gren_m203.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
 	<body dynamic="false">
-		<vox pos="0 -0.2 0" rot="0.0 0.0 0.0" texture="17 0.7" blendtexture="4 0.2" collide="true" file="MOD/models/snark.vox"/>
+		<vox pos="0 -0.2 0" rot="0.0 0.0 0.0" tags="attachment" texture="17 0.7" blendtexture="4 0.2" collide="true" scale="0.66" file="MOD/models/snark.vox"/>
 	</body>
 </group>
 ]]
@@ -49,6 +49,8 @@ function E_HL1_SNARK:Spawn()
 
     self.gravityMult = 0.5
 
+	self.collideRadius = 0.133 -- TO-DO: hacked attempt to replicate bounding box
+
     self.stopAttack = GetTime() + SQUEEK_DETONATE_DELAY
 
     self.touch = self.SuperBounceTouch
@@ -70,8 +72,14 @@ function E_HL1_SNARK:Spawn()
 
     self.posPrev = self.origin
 
-    local mask = GetPlayerParam("CollisionMask", self.actualOwner)
-    SetShapeCollisionFilter(GetBodyShapes(self.body)[1], 255-mask, 255-mask)
+	local mask = GetPlayerParam("CollisionMask", self.actualOwner)
+	if mask == 255 then
+		mask = 1 -- hack to not break bullet collision
+		SetPlayerParam("CollisionMask", mask, self.actualOwner)
+	end
+
+	SetShapeCollisionFilter(GetBodyShapes(self.body)[1], 255-mask, 255-mask)
+
     SetBodyDynamic(self.body, false)
 end
 
@@ -296,11 +304,7 @@ end
 function E_HL1_SNARK.Fire(transform, owner)
     local x, y, z = GetQuatEuler(transform.rot)
 
-    local rocket = baseEnt:Create(E_HL1_SNARK, transform.pos, Vec(x, y, z), owner)
-
-    rocket.collideRadius = 0.3 -- TO-DO: hacked attempt to replicate bounding box
-
-    return rocket
+ 	return baseEnt:Create(E_HL1_SNARK, transform.pos, Vec(x, y, z), owner)
 end
 
 function server.YellowBloodDecal(pos, dir, damage, ignore)
