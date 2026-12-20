@@ -98,6 +98,7 @@ function C_OP4_M40:PrimaryFire()
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, 2)
+			ShakeCamera(0.4)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(10, 0, 0))

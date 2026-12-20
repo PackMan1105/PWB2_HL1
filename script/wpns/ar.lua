@@ -64,6 +64,7 @@ function C_HL1_M727:PrimaryFire()
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, GetRandomFloat(-2, 2))
+			ShakeCamera(0.35)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(1.33, 1.66), GetRandomFloat(-0.6, 0.6), 0))
@@ -105,6 +106,7 @@ function C_HL1_M727:SecondaryFire()
 			client.VFX_DynLight(self.owner, 30, 0.25, Vec(0.7, 0.5, 0.3), Vec(), "m203")
 
 			client.PUNCH_Axis(1, 5)
+			ShakeCamera(0.4)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(3, 5), 0, GetRandomFloat(-10, -5)))

@@ -10,7 +10,7 @@ C_HL1_RPG.model	= "rpg.xml" -- Path to the XML model file
 
 C_HL1_RPG.toolID   = "pwb2_hl1rpg" -- Used by the engine. Lowercase and no spaces
 C_HL1_RPG.toolName = "Guided RPG"  -- Shown in killfeed
-C_HL1_RPG.toolSlot = 6
+C_HL1_RPG.toolSlot = 4
 C_HL1_RPG.toolPos  = 1			      -- placement in the hud column
 
 C_HL1_RPG.ammoLoadedMax    = WEAPON_NOCLIP    -- Max clip 	 	-- -1 for no clip (pulls from reserve)
@@ -78,6 +78,7 @@ function C_HL1_RPG:PrimaryFire()
 			self:MDL_PunchAng(Vec(GetRandomFloat(4, 6), GetRandomFloat(-4, 4), GetRandomFloat(-2, 1)))
 
 			client.PUNCH_Vec(Vec(5, GetRandomFloat(-0.5, 0.5), 0))
+			ShakeCamera(0.4)
 		end
 
 		self:muzzleFlash(self.muzzleTrans, 5, Vec(0.7, 0.5, 0.3))

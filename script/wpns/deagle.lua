@@ -85,6 +85,7 @@ function C_OP4_357:PrimaryFire()
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, 4)
+			ShakeCamera(0.4)
 
 			self:MDL_PunchAngReset()
 			self:MDL_PunchAng(Vec(10, 0, 0))
@@ -119,6 +120,7 @@ function C_OP4_357:SecondaryFire()
 
 		if self.isLocal then
 			self:ServerWpnCall("SecondaryFire")
+			ShakeCamera(0.15)
 		end
 
 		self.nextAltFire = GetTime() + 0.5

@@ -76,9 +76,6 @@ function C_HL1_SG:PrimaryFire()
 		self:MDL_PunchPos(Vec(0, 0.1, GetRandomFloat(0.15, 0.2)))
 
 		if self.isLocal then
-			-- shell ejection
-			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_shtgn.xml", FSFX_SHTGN)
-
 			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 30, 0.25, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
@@ -86,8 +83,12 @@ function C_HL1_SG:PrimaryFire()
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(2, 3), GetRandomFloat(-0.5, 0.5), GetRandomFloat(-2, 1)))
 
-			client.PUNCH_Axis(1, 2)
+			client.PUNCH_Axis(1, 5)
 			client.PUNCH_Axis(2, GetRandomFloat(-0.5, 0.5))
+			ShakeCamera(0.4)
+
+			-- shell ejection
+			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_shtgn.xml", FSFX_SHTGN)
 		end
 
 		self:muzzleFlash(self.muzzleTrans, 0.8)
@@ -144,8 +145,9 @@ function C_HL1_SG:SecondaryFire()
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(4, 5), GetRandomFloat(-0.5, 0.5), GetRandomFloat(-5, -1)))
 
-			client.PUNCH_Axis(1, 5)
+			client.PUNCH_Axis(1, 10)
 			client.PUNCH_Axis(2, GetRandomFloat(-0.5, 0.5))
+			ShakeCamera(0.5)
 
 			-- shell ejection
 			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_shtgn.xml", FSFX_SHTGN)
@@ -185,7 +187,7 @@ function C_HL1_SG:Reload()
 		if self.nextFire > curTime then
 			return end
 
-		if self.isLocal then 
+		if self.isLocal then
 			self:MDL_PunchAng(Vec(0, 2, -10))
 			PlaySound(self.snds["reload"], self.muzzleTrans.pos)
 		end
@@ -217,6 +219,7 @@ function C_HL1_SG:Reload()
 			self:MDL_PunchAng(Vec(GetRandomFloat(3, 4), GetRandomFloat(0, 1), GetRandomFloat(-6, -2)))
 			client.PUNCH_Axis(3, -0.33)
 			client.PUNCH_Axis(1, -0.33)
+			ShakeCamera(0.15)
 		end
 
 		self.timeWeaponIdle = curTime + 0.5

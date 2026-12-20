@@ -91,6 +91,7 @@ function C_HL1_HRNTGUN:SecondaryFire()
 		if self.isLocal then
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, GetRandomFloat(-2, 2))
+			ShakeCamera(0.2)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(1, 1.25), GetRandomFloat(-0.6, 0.6), 0))

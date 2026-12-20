@@ -87,6 +87,7 @@ function C_HL1_357:PrimaryFire()
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, IsMultiplayer() and 10 or 4)
+			ShakeCamera(0.4)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(25, 0, 0))

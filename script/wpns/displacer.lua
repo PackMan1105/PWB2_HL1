@@ -329,6 +329,10 @@ function C_OP4_BFG:tickPlayer_cl()
 		local charge = GetTime() - self.startTime
 		self:DrawMuzzleGlow(self.muzzleTrans, charge)
 
+		if self.isLocal then
+			ShakeCamera((charge*0.8)^2)
+		end
+
 		if self.nextThink <= GetTime() then
 			self:think()
 

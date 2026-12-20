@@ -219,7 +219,7 @@ function E_HL1_SNARK:SuperBounceTouch()
 
 		-- TO-DO: make sure it's me who has touched them (instead of getting hit)
 
-        ApplyPlayerDamage(plyrHit, 0.2, "Snark", self.actualOwner)
+        ApplyPlayerDamage(plyrHit, 0.2, C_HL1_SNARK.toolName, self.actualOwner)
         self.pevDMG = self.pevDMG + SQUEEK_DETONATE_DMG
 
         -- make bite sound

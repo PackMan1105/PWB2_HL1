@@ -84,6 +84,7 @@ function C_HL1_G17:Shoot(flSpread, flCycleTime)
 
 			client.PUNCH_Reset()
 			client.PUNCH_Axis(1, 2)
+			ShakeCamera(0.3)
 
 			self:MDL_PunchAngReset(-15)
 			self:MDL_PunchAng(Vec(GetRandomFloat(4.5, 5.5), 0, 0))
