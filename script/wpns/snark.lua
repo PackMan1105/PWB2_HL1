@@ -78,7 +78,7 @@ function syncFire(times)
 	CurEntSlot = CurEntSlot + times
 end
 
-function C_HL1_SNARK:FireProjectilePlayer(shots, trans, spreadRad, dart)
+function C_HL1_SNARK:FireProjectilePlayer(shots, trans, spreadRad)
 	-- gave up on networking it properly, kept desyncing
 	-- Have to make this server authoritative as fast firing weapons tend to miss client/server shots
 	-- thus making CurEntSlot desync

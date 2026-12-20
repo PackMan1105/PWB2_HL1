@@ -201,7 +201,7 @@ function E_HL1_SNARK:SuperBounceTouch()
 		return end
 
 	-- at least until we've bounced once
-    self.owner = nil -- used baseEnt default (host)
+    self.owner = 32 -- used baseEnt default (host)
 
 	self.angles[1] = 0
 	self.angles[3] = 0
