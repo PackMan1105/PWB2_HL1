@@ -23,7 +23,7 @@ local m203_XML = [[
 
 function E_HL1_ROCKET:Sounds()
     return {
-        {"tools/booster-loop.ogg", "cl", "fly", true, true, 50}
+        {"base/tools/booster-loop.ogg", "cl", "fly", true, 50}
     }
 end
 

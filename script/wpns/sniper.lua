@@ -31,8 +31,8 @@ C_OP4_M40.snds  = 0 -- Prechached SFX list, set on INIT
 C_OP4_M40.scope = 0 -- Precached below
 
 -- override initVars to add new variables
-function C_OP4_M40:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_OP4_M40:initVars()
+	baseWeap.initVars(self)
 
 	self.scoped = false
 	self.pumpTime = math.huge
@@ -48,15 +48,15 @@ function C_OP4_M40:Sounds()
 	return {
 		{"m40FR.ogg", "sv", "fire"},
 
-		{"m40r.ogg",    "cl", "reload", 	  false, false, 4},
-		{"m40r.ogg",    "cl", "reloadLoop",   true,  false, 4},
+		{"m40r.ogg",    "cl", "reload", 	  	 false, 4},
+		{"m40r.ogg",    "cl", "reloadLoop",   	 true,  4},
 
-		{"m40rfll.ogg",    "cl", "reloadEmpty", 	  false, false, 4},
-		{"m40rfll.ogg",    "cl", "reloadLoopEmpty",   true,  false, 4},
+		{"m40rfll.ogg", "cl", "reloadEmpty", 	 false, 4},
+		{"m40rfll.ogg", "cl", "reloadLoopEmpty", true,  4},
 
-		{"m40scp.ogg",    "cl", "scope", 	 	 false, false, 3},
+		{"m40scp.ogg",  "cl", "scope", 	 	 	 false, 3},
 
-		{"m40bolt.ogg",    "cl", "bolt", 	 	 false, false, 3}
+		{"m40bolt.ogg", "cl", "bolt", 	 	 	 false, 3}
 	}
 end
 
@@ -81,10 +81,10 @@ function C_OP4_M40:Holster()
 	end
 end
 
-function C_OP4_M40:PrimaryAttack()
+function C_OP4_M40:PrimaryFire()
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return
@@ -92,7 +92,7 @@ function C_OP4_M40:PrimaryAttack()
 
 		self:MDL_PunchPos(Vec(0.0, 0.15, 0.3))
 		if self.isLocal then
-			self:ServerWpnCall("PrimaryAttack")
+			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 15, 0.5, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -117,11 +117,11 @@ function C_OP4_M40:PrimaryAttack()
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
-	self.nextFire = self:GetNextAttackDelay(2)
+	self.nextFire = self:GetNextFireDelay(2)
 	self.nextAltFire = GetTime() + 0.75
 end
 
-function C_OP4_M40:SecondaryAttack()
+function C_OP4_M40:SecondaryFire()
 	self.scoped = not self.scoped
 	if client then
 		PlayFireSound(self.snds["scope"], self.muzzleTrans.pos)
@@ -135,14 +135,14 @@ function C_OP4_M40:SecondaryAttack()
 				client.FOV_set(1)
 			end
 
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 		end
 
 		self.nextAltFire = GetTime() + 0.5
 	end
 end
 
-function C_OP4_M40:ShouldWeaponIdle() return true end
+function C_OP4_M40:ShouldAlwaysRunIdle() return true end
 
 function C_OP4_M40:WeaponIdle()
 	self.playEmptySound = true
@@ -168,10 +168,10 @@ function C_OP4_M40:Reload()
 
 	if self.isLocal then
 		if self.ammoLoaded == 0 then
-			self:PlayFollowingSound(self.snds["reloadLoopEmpty"], 4.1)
+			self:PlaySound_Following(self.snds["reloadLoopEmpty"], 4.1)
 			--self:KF_SetAnim(C_OP4_M40.ANIM_RELOADEMPTY)
 		else
-			self:PlayFollowingSound(self.snds["reloadLoop"], 2.32)
+			self:PlaySound_Following(self.snds["reloadLoop"], 2.32)
 			--self:KF_SetAnim(C_OP4_M40.ANIM_RELOAD)
 		end
 	else

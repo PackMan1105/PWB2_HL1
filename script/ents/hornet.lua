@@ -1,4 +1,5 @@
--- SHARED ENTITY
+-- SERVER ENTITY
+-- TO-DO: would be best to do what the RPG does where the client receives the body and does vfx
 
 E_HL1_HORNET = {}
 
@@ -47,7 +48,7 @@ function E_HL1_HORNET:Spawn()
 
     self.gravityMult = 0
 
-    self.stopAttack = GetTime() + 3.5
+    self.stopFire = GetTime() + 3.5
 
     if GetRandomInt(1, 5) <= 2 then
         self.hornetType = HORNET_TYPE_RED
@@ -75,7 +76,7 @@ end
 
 function E_HL1_HORNET:StartDart()
     self.nextTrack = math.huge
-    self.stopAttack = GetTime() + 4
+    self.stopFire = GetTime() + 4
 
     self.touch = self.DieTouch
     self.think = self.MultiThink
@@ -83,7 +84,7 @@ function E_HL1_HORNET:StartDart()
 end
 
 function E_HL1_HORNET:MultiThink()
-    if GetTime() > self.stopAttack then
+    if GetTime() > self.stopFire then
         self:DeleteThis()
         return
     end

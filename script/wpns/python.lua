@@ -27,8 +27,8 @@ C_HL1_357.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 C_HL1_357.snds  = 0 -- Prechached SFX list, set on INIT
 
 -- override initVars to add new variables
-function C_HL1_357:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_HL1_357:initVars()
+	baseWeap.initVars(self)
 
 	self.laser = false
 end
@@ -41,11 +41,11 @@ function C_HL1_357:Sounds()
 	return {
 		{"357FR0.ogg", "sv", "fire"},
 
-		{"357R.ogg",    "cl", "reload", 	  false, false, 4},
-		{"357R.ogg",    "cl", "reloadLoop", true,  false, 4},
+		{"357R.ogg",    "cl", "reload", 	  false, 4},
+		{"357R.ogg",    "cl", "reloadLoop", true,    4},
 
-		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
-		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
+		{"DeagLaser.ogg",    "cl", 1, 	 	 false, 3},
+		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, 3},
 	}
 end
 
@@ -70,10 +70,10 @@ function C_HL1_357:Holster()
 	end
 end
 
-function C_HL1_357:PrimaryAttack()
+function C_HL1_357:PrimaryFire()
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return
@@ -81,7 +81,7 @@ function C_HL1_357:PrimaryAttack()
 
 		self:MDL_PunchPos(Vec(0.0, 0.3, 0.4))
 		if self.isLocal then
-			self:ServerWpnCall("PrimaryAttack")
+			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 15, 0.5, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -101,11 +101,11 @@ function C_HL1_357:PrimaryAttack()
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_1DEGREE, 150)
 
-	self.nextFire = self:GetNextAttackDelay(0.75)
+	self.nextFire = self:GetNextFireDelay(0.75)
 	self.nextAltFire = GetTime() + 0.5
 end
 
-function C_HL1_357:SecondaryAttack()
+function C_HL1_357:SecondaryFire()
 	self.laser = not self.laser
 	if client then
 		PlayFireSound(self.snds[self.laser and 1 or 0], self.muzzleTrans.pos)
@@ -119,7 +119,7 @@ function C_HL1_357:SecondaryAttack()
 				client.FOV_set(1)
 			end
 
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 		end
 
 		self.nextAltFire = GetTime() + 0.5
@@ -160,7 +160,7 @@ function C_HL1_357:tickPlayer_cl()
 	baseWeap.tickPlayer_cl(self)
 end
 
-function C_HL1_357:ShouldWeaponIdle() return true end
+function C_HL1_357:ShouldAlwaysRunIdle() return true end
 
 function C_HL1_357:WeaponIdle()
 	self.playEmptySound = true
@@ -193,7 +193,7 @@ function C_HL1_357:Reload()
 	if self.isLocal then
 		--self:KF_SetAnim(self.ammoLoaded == 0 and C_HL1_G17.ANIM_RELOADEMPTY or C_HL1_G17.ANIM_RELOAD)
 
-		self:PlayFollowingSound(self.snds["reloadLoop"], 2.35)
+		self:PlaySound_Following(self.snds["reloadLoop"], 2.35)
 	else
 		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)
 	end

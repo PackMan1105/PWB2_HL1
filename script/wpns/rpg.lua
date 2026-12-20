@@ -26,8 +26,8 @@ C_HL1_RPG.snds  = 0 -- Prechached SFX list, set on INIT
 C_HL1_RPG.cl_rockets = {}
 
 -- override initVars to add new variables
-function C_HL1_RPG:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_HL1_RPG:initVars()
+	baseWeap.initVars(self)
 
 	self.laser = true
 
@@ -42,10 +42,10 @@ function C_HL1_RPG:Sounds()
 	return {
 		{"launcher_fire.ogg", "sv", "fire"},
 
-		{"sgshellin0.ogg",    "cl", "reload", false, false, 4},
+		{"sgshellin0.ogg",   "cl",  "reload", false, 4},
 
-		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
-		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
+		{"DeagLaser.ogg",    "cl",  1, 	 	  false, 3},
+		{"DeagLaserOff.ogg", "cl",  0, 	 	  false, 3},
 	}
 end
 
@@ -59,10 +59,10 @@ function C_HL1_RPG:Deploy()
 	end
 end
 
-function C_HL1_RPG:PrimaryAttack()
+function C_HL1_RPG:PrimaryFire()
 	if client then
 		if self.ammoTotal <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			return
 		end
@@ -70,7 +70,7 @@ function C_HL1_RPG:PrimaryAttack()
 		self:MDL_PunchPos(Vec(0.02, 0.15, 0.2))
 
 		if self.isLocal then
-			self:ServerWpnCall("PrimaryAttack")
+			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 30, 0.25, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -94,7 +94,7 @@ function C_HL1_RPG:PrimaryAttack()
 	self.nextAltFire = GetTime() + 0.5
 end
 
-function C_HL1_RPG:SecondaryAttack()
+function C_HL1_RPG:SecondaryFire()
 	self.laser = not self.laser
 	if client then
 		PlayFireSound(self.snds[self.laser and 1 or 0], self.muzzleTrans.pos)
@@ -102,7 +102,7 @@ function C_HL1_RPG:SecondaryAttack()
 		client.PWB_ANIMATOR[self.owner].forceActionPose = self.laser
 
 		if self.isLocal then
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 		end
 
 		self.nextAltFire = GetTime() + 0.5
@@ -155,7 +155,7 @@ function C_HL1_RPG:ConfirmDetonation()
 	self.pumpTime = GetTime() + 0.75
 end
 
-function C_HL1_RPG:ShouldWeaponIdle() return true end
+function C_HL1_RPG:ShouldAlwaysRunIdle() return true end
 function C_HL1_RPG:WeaponIdle()
 	if self.laser and self.eyeTrans then
 		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))

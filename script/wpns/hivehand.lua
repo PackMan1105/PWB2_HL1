@@ -24,8 +24,8 @@ C_HL1_HRNTGUN.snds  = 0 -- Prechached SFX list, set on INIT
 C_HL1_HRNTGUN.recoilPosDecay  = 0.01 -- multiplier for recoil pos decay. Lower is slower, higher is faster
 
 -- override initVars to add new variables
-function C_HL1_HRNTGUN:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_HL1_HRNTGUN:initVars()
+	baseWeap.initVars(self)
 
 	self.nextRecharge = 0
 end
@@ -43,7 +43,7 @@ end
 -- Weapon functions
 --=========================================================================
 
-function C_HL1_HRNTGUN:PrimaryAttack()
+function C_HL1_HRNTGUN:PrimaryFire()
 	if client then
 		if self.ammoTotal <= 0 then
 			self.nextFire = GetTime() + 0.15
@@ -63,16 +63,22 @@ function C_HL1_HRNTGUN:PrimaryAttack()
 	else
 		PlayFireSound(self.snds["fire"], self.muzzleTrans.pos, 10)
 
-		self:FireProjectilePlayer(1, self.muzzleTrans, 0)
+		local forward, right, up = GetDirectionalVectors(self.eyeTrans)
+		local origin = VecCopy(self.eyeTrans.pos)
+		origin = VecAdd(origin, VecScale(forward, 0.4064))
+		origin = VecAdd(origin, VecScale(right, 0.2032))
+		origin = VecAdd(origin, VecScale(up, -0.3048))
+		DebugPrint(VecStr(origin) .. " " .. VecStr(self.eyeTrans.pos))
+		self:FireProjectilePlayer(1, Transform(origin, self.eyeTrans.rot), 0)
 	end
 
 	baseWeap.DepleteAmmo(self, 1)
 
-	self.nextFire = self:GetNextAttackDelay(0.25)
+	self.nextFire = self:GetNextFireDelay(0.25)
 	self.nextAltFire = self.nextFire
 end
 
-function C_HL1_HRNTGUN:SecondaryAttack()
+function C_HL1_HRNTGUN:SecondaryFire()
 	if client then
 		if self.ammoTotal <= 0 then
 			self.nextFire = GetTime() + 0.15
@@ -97,7 +103,7 @@ function C_HL1_HRNTGUN:SecondaryAttack()
 
 	baseWeap.DepleteAmmo(self, 1)
 
-	self.nextFire = self:GetNextAttackDelay(0.1)
+	self.nextFire = self:GetNextFireDelay(0.1)
 	self.nextAltFire = self.nextFire
 end
 
@@ -120,7 +126,7 @@ function C_HL1_HRNTGUN:FireProjectilePlayer(shots, trans, spreadRad, dart)
 		if spreadRad ~= -1 then dir = AIM_RecoilApply(self.owner, posUse, dir) end
 
 		-- Entity based projectiles
-		local hornet = E_HL1_HORNET.Fire(self.eyeTrans, self.owner)
+		local hornet = E_HL1_HORNET.Fire(trans, self.owner)
 
 		if server then
 			if dart then

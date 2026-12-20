@@ -35,8 +35,8 @@ function C_HL1_M727:Sounds()
 	return {
 		{"727_fr0.ogg", "sv", "fire"},
 		{"hkgl.ogg", 	"sv", "altfire"},
-		{"hkr.ogg",  	"cl", "reload", 	 false, false, 4},
-		{"hkr.ogg",  	"cl", "reloadLoop",  true,  false, 4}
+		{"hkr.ogg",  	"cl", "reload", 	 false, 4},
+		{"hkr.ogg",  	"cl", "reloadLoop",  true,  4}
 	}
 end
 
@@ -48,10 +48,10 @@ end
 -- Weapon functions
 --=========================================================================
 
-function C_HL1_M727:PrimaryAttack()
+function C_HL1_M727:PrimaryFire()
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return
@@ -81,16 +81,16 @@ function C_HL1_M727:PrimaryAttack()
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, GLOBAL_5DEGREES, 100)
 
-	self.nextFire = self:GetNextAttackDelay(0.1)
+	self.nextFire = self:GetNextFireDelay(0.1)
 	self.nextAltFire = GetTime() + 0.1
 end
 
-function C_HL1_M727:SecondaryAttack()
+function C_HL1_M727:SecondaryFire()
 	if client then
 		local m203_transform = GetToolLocationWorldTransform("m203", self.owner)
 
 		if self.ammoAltTotal <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return
@@ -100,7 +100,7 @@ function C_HL1_M727:SecondaryAttack()
 
 		if self.isLocal then
 			-- Manually call this, as having it be automatic causes the final shot to reliably fail
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 
 			client.VFX_DynLight(self.owner, 30, 0.25, Vec(0.7, 0.5, 0.3), Vec(), "m203")
 
@@ -119,7 +119,7 @@ function C_HL1_M727:SecondaryAttack()
 
 	self:FireProjectilePlayer(1, self.muzzleTrans.pos, GLOBAL_2DEGREES)
 
-	self.nextFire = self:GetNextAttackDelay(0.5)
+	self.nextFire = self:GetNextFireDelay(0.5)
 	self.nextAltFire = self.nextFire
 end
 
@@ -127,7 +127,7 @@ function C_HL1_M727:Reload()
 	if not self:DefaultReload(1.5) then return end
 
 	if self.isLocal then
-		self:PlayFollowingSound(self.snds["reloadLoop"], 1.366)
+		self:PlaySound_Following(self.snds["reloadLoop"], 1.366)
 		--self:KF_SetAnim(C_HL1_M727.ANIM_RELOAD)
 	else
 		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)

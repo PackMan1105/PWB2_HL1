@@ -34,8 +34,8 @@ function C_HL1_G17:Sounds()
 	return {
 		{"glockFR.ogg",   "cl", "fire_local"},
 		{"glockFRnc.ogg", "cl", "fire"},
-		{"glockR.ogg",    "cl", "reload", 	  false, false, 4},
-		{"glockR.ogg",    "cl", "reloadLoop", true,  false, 4}
+		{"glockR.ogg",    "cl", "reload", 	  false, 4},
+		{"glockR.ogg",    "cl", "reloadLoop", true,  4}
 	}
 end
 
@@ -55,22 +55,22 @@ function C_HL1_G17:Deploy()
 	end
 end
 
-function C_HL1_G17:PrimaryAttack()
+function C_HL1_G17:PrimaryFire()
 	local notEmpty = self:Shoot(0.01, 0.3)
 	if self.isLocal and notEmpty then
-		self:ServerWpnCall("PrimaryAttack")
+		self:ServerWpnCall("PrimaryFire")
 	end
 end
 
 function C_HL1_G17:SV_DontFireAltCond() 	return false end
-function C_HL1_G17:SecondaryAttack()
+function C_HL1_G17:SecondaryFire()
 	self:Shoot(0.1, 0.2)
 end
 
 function C_HL1_G17:Shoot(flSpread, flCycleTime)
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return false
@@ -104,7 +104,7 @@ function C_HL1_G17:Shoot(flSpread, flCycleTime)
 
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, flSpread, 100)
 
-	self.nextFire = self:GetNextAttackDelay(flCycleTime)
+	self.nextFire = self:GetNextFireDelay(flCycleTime)
 	self.nextAltFire = self.nextFire
 
 	return true
@@ -116,7 +116,7 @@ function C_HL1_G17:Reload()
 	if self.isLocal then
 		self:KF_SetAnim(self.ammoLoaded == 0 and C_HL1_G17.ANIM_RELOADEMPTY or C_HL1_G17.ANIM_RELOAD)
 
-		self:PlayFollowingSound(self.snds["reloadLoop"], 1.577)
+		self:PlaySound_Following(self.snds["reloadLoop"], 1.577)
 	else
 		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)
 	end

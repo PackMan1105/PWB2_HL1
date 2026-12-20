@@ -49,10 +49,10 @@ end
 -- Weapon functions
 --=========================================================================
 
-function C_HL1_SG:PrimaryAttack()
+function C_HL1_SG:PrimaryFire()
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self:Reload()
 			return
 		end
@@ -61,7 +61,7 @@ function C_HL1_SG:PrimaryAttack()
 			self.specialReload = 0
 			self.timeWeaponIdle = GetTime() + 1.5
 
-			self.nextFire = self:GetNextAttackDelay(0.25)
+			self.nextFire = self:GetNextFireDelay(0.25)
 			self.pumpTime = 0
 
 			-- reload debounce has timed out
@@ -79,7 +79,7 @@ function C_HL1_SG:PrimaryAttack()
 			-- shell ejection
 			client.TENT_EjectShell(self.owner, self.casingOrg, Vec(1, -0.2, 0), "MOD/models/xml/shell/casing_shtgn.xml", FSFX_SHTGN)
 
-			self:ServerWpnCall("PrimaryAttack")
+			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 30, 0.25, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -107,14 +107,14 @@ function C_HL1_SG:PrimaryAttack()
 
 	self:FireBulletsPlayer(6, self.eyeTrans.pos, GLOBAL_10DEGREES, 80)
 
-	self.nextFire = self:GetNextAttackDelay(0.75)
+	self.nextFire = self:GetNextFireDelay(0.75)
 	self.nextAltFire = self.nextFire
 end
 
-function C_HL1_SG:SecondaryAttack()
+function C_HL1_SG:SecondaryFire()
 	if client then
 		if self.ammoLoaded <= 1 then
-			self:PrimaryAttack()
+			self:PrimaryFire()
 			return
 		end
 
@@ -122,7 +122,7 @@ function C_HL1_SG:SecondaryAttack()
 			self.specialReload = 0
 			self.timeWeaponIdle = GetTime() + 1.5
 
-			self.nextFire = self:GetNextAttackDelay(0.25)
+			self.nextFire = self:GetNextFireDelay(0.25)
 			self.pumpTime = 0
 
 			-- reload debounce has timed out
@@ -137,7 +137,7 @@ function C_HL1_SG:SecondaryAttack()
 		self:MDL_PunchPos(Vec(0, 0.2, GetRandomFloat(0.2, 0.3)))
 
 		if self.isLocal then
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 
 			client.VFX_DynLight(self.owner, 40, 0.5, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -169,7 +169,7 @@ function C_HL1_SG:SecondaryAttack()
 
 	self:FireBulletsPlayer(12, self.eyeTrans.pos, GLOBAL_10DEGREES, 80)
 
-	self.nextFire = self:GetNextAttackDelay(1.5)
+	self.nextFire = self:GetNextFireDelay(1.5)
 	self.nextAltFire = self.nextFire
 end
 
@@ -199,7 +199,7 @@ function C_HL1_SG:Reload()
 
 		self.timeWeaponIdle = curTime + 0.6
 
-		self.nextFire = self:GetNextAttackDelay(1.0)
+		self.nextFire = self:GetNextFireDelay(1.0)
 		self.nextAltFire = curTime + 1.0
 	elseif self.specialReload == 1 then
 		-- waiting for gun to move to side
@@ -251,7 +251,7 @@ function C_HL1_SG:WeaponIdle()
 		self.timeWeaponIdle = curTime + 1.5
 
 		if self.pumpTime == -1 then
-			self.nextFire = self:GetNextAttackDelay(0.25)
+			self.nextFire = self:GetNextFireDelay(0.25)
 			self.pumpTime = 0
 
 			-- reload debounce has timed out

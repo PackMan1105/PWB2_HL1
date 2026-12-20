@@ -27,8 +27,8 @@ C_OP4_357.flags = addFlags(0, FWPN_SV_CALLONCE_PRIM,
 C_OP4_357.snds  = 0 -- Prechached SFX list, set on INIT
 
 -- override initVars to add new variables
-function C_OP4_357:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_OP4_357:initVars()
+	baseWeap.initVars(self)
 
 	self.laser = true
 end
@@ -41,11 +41,11 @@ function C_OP4_357:Sounds()
 	return {
 		{"DeagFR.ogg", "sv", "fire"},
 
-		{"DeagR.ogg",   	 "cl", "reload", 	 false, false, 4},
-		{"DeagR.ogg",    	 "cl", "reloadLoop", true,  false, 4},
+		{"DeagR.ogg",   	 "cl", "reload", 	 false, 4},
+		{"DeagR.ogg",    	 "cl", "reloadLoop", true,  4},
 
-		{"DeagLaser.ogg",    "cl", 1, 	 	 false, false, 3},
-		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, false, 3},
+		{"DeagLaser.ogg",    "cl", 1, 	 	 false, 3},
+		{"DeagLaserOff.ogg", "cl", 0, 	 	 false, 3},
 	}
 end
 
@@ -66,10 +66,10 @@ function C_OP4_357:Deploy()
 	end
 end
 
-function C_OP4_357:PrimaryAttack()
+function C_OP4_357:PrimaryFire()
 	if client then
 		if self.ammoLoaded <= 0 then
-			self:PlayEmptySound()
+			self:DryFire()
 			self.nextFire = GetTime() + 0.15
 			self.nextAltFire = self.nextFire
 			return
@@ -79,7 +79,7 @@ function C_OP4_357:PrimaryAttack()
 		if self.isLocal then
 			self:KF_SetAnim(self.ammoLoaded <= 1 and C_OP4_357.ANIM_FIREEMPTY or C_OP4_357.ANIM_FIRE)
 
-			self:ServerWpnCall("PrimaryAttack")
+			self:ServerWpnCall("PrimaryFire")
 
 			client.VFX_DynLight(self.owner, 15, 0.33, Vec(0.7, 0.5, 0.3), Vec(), "muzzle")
 
@@ -106,11 +106,11 @@ function C_OP4_357:PrimaryAttack()
 	end
 	self:FireBulletsPlayer(1, self.eyeTrans.pos, spread, 150)
 
-	self.nextFire = self:GetNextAttackDelay(self.laser and 0.5 or 0.25)
+	self.nextFire = self:GetNextFireDelay(self.laser and 0.5 or 0.25)
 	self.nextAltFire = GetTime() + 0.5
 end
 
-function C_OP4_357:SecondaryAttack()
+function C_OP4_357:SecondaryFire()
 	self.laser = not self.laser
 	if client then
 		PlayFireSound(self.snds[self.laser and 1 or 0], self.muzzleTrans.pos)
@@ -118,7 +118,7 @@ function C_OP4_357:SecondaryAttack()
 		client.PWB_ANIMATOR[self.owner].forceActionPose = self.laser
 
 		if self.isLocal then
-			self:ServerWpnCall("SecondaryAttack")
+			self:ServerWpnCall("SecondaryFire")
 		end
 
 		self.nextAltFire = GetTime() + 0.5
@@ -190,7 +190,7 @@ function C_OP4_357:Reload()
 	if self.isLocal then
 		self:KF_SetAnim(self.ammoLoaded == 0 and C_OP4_357.ANIM_RELOADEMPTY or C_OP4_357.ANIM_RELOAD)
 
-		self:PlayFollowingSound(self.snds["reloadLoop"], 1.1)
+		self:PlaySound_Following(self.snds["reloadLoop"], 1.1)
 	else
 		PlaySound(self.snds["reload"], GetPlayerPos(self.owner), 1)
 	end

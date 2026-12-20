@@ -41,6 +41,7 @@ function E_OP4_BALL:Spawn()
     self.laser = LoadSpriteExternal(self.modID, "gfx/egonBeam.png")
     if client then
         self.think = self.clVFX
+        self.nextLaser = GetTime() + 0.1
         self.nextThink = GetTime() + 0.1
         self.deleteTime = GetTime() + 10
     else
@@ -97,12 +98,15 @@ function E_OP4_BALL:clVFX()
     PointLight(self.origin, 0.36, 0.5, 0.063, 5)
     self.nextThink = 0
 
-    local vecDir = GetRandomDirection()
-	local hit, dist = QueryRaycast(self.origin, vecDir, 20)
-	if hit then
-		local endpos = VecAdd(self.origin, VecScale(vecDir, dist))
-		self:UpdateEffect(endpos, vecDir)
-	end
+    if self.nextLaser <= GetTime() then
+        self.nextLaser = GetTime() + 0.01
+        local vecDir = GetRandomDirection()
+        local hit, dist = QueryRaycast(self.origin, vecDir, 10)
+        if hit or GetRandomBool() then
+            local endpos = VecAdd(self.origin, VecScale(vecDir, dist))
+            self:UpdateEffect(endpos, vecDir)
+        end
+    end
 end
 
 function E_OP4_BALL:BallTouch()

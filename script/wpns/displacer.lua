@@ -34,12 +34,14 @@ local DisplacerMode = {
 }
 
 -- Guesses
-local ROTATIONS_PRIM = 5
+local ROTATIONS_PRIM = 4
 local ROTATIONS_SEC = 3
+local ROTATIONTIME_SPIN = 0.001 ^ (1.0 / 2 --[[TIME TO TRANSITION]])
+local ROTATIONTIME_FIRE = 0.001 -- time was 1, so it cancelled
 
 -- override initVars to add new variables
-function C_OP4_BFG:initVars(owner)
-	baseWeap.initVars(self, owner)
+function C_OP4_BFG:initVars()
+	baseWeap.initVars(self)
 
 	self.think = function () end
 	self.nextThink = math.huge
@@ -49,12 +51,16 @@ function C_OP4_BFG:initVars(owner)
 	self.startTime = math.huge
 
 	if self.isLocal then
-		self.body = nil
+		self.gunbody = nil
 		self.cylinder = nil
 		self.cylTransform = nil
 		self.cylAngle = 0.0
 		self.TargetCylAngle = 0.0
+
+		self.rotateTime = 0.001 ^ (1.0 / 1.66 --[[TIME TO TRANSITION]])
 	end
+
+	self.laser = LoadSpriteExternal(self.modID, "gfx/egonBeam.png")
 end
 
 
@@ -68,16 +74,16 @@ function C_OP4_BFG:Sounds()
 		{"displacer_teleport_player.ogg", "sv", "altfire"},
 		{"displacer_self.ogg",  		  "sv", "endpoint"}, -- IMPLEMENT
 
-		{"displacer_fail.ogg",  "cl", "fail",  false, false, 4},
-		{"displacer_spin.ogg",  "cl", "spin1_loop", true,  false, 4},
-		{"displacer_spin2.ogg", "cl", "spin2_loop", true,  false, 4},
-		{"displacer_spin.ogg",  "cl", "spin1", false, false, 4},
-		{"displacer_spin2.ogg", "cl", "spin2", false, false, 4},
+		{"displacer_fail.ogg",  "cl", "fail",  false, 4},
+		{"displacer_spin.ogg",  "cl", "spin1_loop", true, 4},
+		{"displacer_spin2.ogg", "cl", "spin2_loop", true, 4},
+		{"displacer_spin.ogg",  "cl", "spin1", false, 4},
+		{"displacer_spin2.ogg", "cl", "spin2", false, 4},
 	}
 end
 
 function C_OP4_BFG:GetMuzzleFlashSprite()
-	C_OP4_BFG.flashSPR = LoadSpriteExternal(self.modID, "gfx/mp5_flash.png")
+	C_OP4_BFG.flashSPR = LoadSpriteExternal(self.modID, "gfx/portal.png")
 end
 
 --=========================================================================
@@ -101,16 +107,16 @@ function C_OP4_BFG:SpinupThink()
 	if self.mode == DisplacerMode.STARTED then
 		self.mode = DisplacerMode.SPINNING_UP
 
-		self.cylAngle = self.TargetCylAngle
-		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_PRIM
-
 		if self.isLocal	then
-			self:PlayFollowingSound(self.snds["spin1_loop"], 1.1547)
+			self:PlaySound_Following(self.snds["spin1_loop"], 1.1547)
+
+			self.rotateTime = ROTATIONTIME_SPIN
+
+			self.cylAngle = self.TargetCylAngle
+			self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_PRIM
 		else
 			PlaySound(self.snds["spin1"], GetPlayerPos(self.owner), 1)
 		end
-
-		self.startTime = GetTime()
 	end
 
 	if self.mode <= DisplacerMode.SPINNING_UP then
@@ -128,16 +134,16 @@ function C_OP4_BFG:AltSpinupThink()
 	if self.mode == DisplacerMode.STARTED then
 		self.mode = DisplacerMode.SPINNING_UP
 
-		self.cylAngle = self.TargetCylAngle
-		self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_SEC
-
 		if self.isLocal	then
-			self:PlayFollowingSound(self.snds["spin2_loop"], 1)
+			self:PlaySound_Following(self.snds["spin2_loop"], 1)
+
+			self.rotateTime = ROTATIONTIME_SPIN
+
+			self.cylAngle = self.TargetCylAngle
+			self.TargetCylAngle = self.cylAngle + 360*ROTATIONS_SEC
 		else
 			PlaySound(self.snds["spin2"], GetPlayerPos(self.owner), 1)
 		end
-
-		self.startTime = GetTime()
 	end
 
 	if self.mode <= DisplacerMode.SPINNING_UP then
@@ -152,13 +158,14 @@ function C_OP4_BFG:AltSpinupThink()
 end
 
 -- TO-DO: enable spin up following sound here
-function C_OP4_BFG:PrimaryAttack()
+function C_OP4_BFG:PrimaryFire()
 	if client then
 		if self.ammoTotal == 0 then
 			local nextFire = GetTime()+0.5
 			self.nextFire = nextFire
 			self.nextAltFire = nextFire
 		else
+			self.startTime = GetTime()
 			self.think = self.SpinupThink
 			self.nextThink = 0 -- now
 
@@ -172,13 +179,14 @@ function C_OP4_BFG:PrimaryAttack()
 	end
 end
 
-function C_OP4_BFG:SecondaryAttack()
+function C_OP4_BFG:SecondaryFire()
 	if client then
 		if self.ammoTotal < 3 then
 			local nextFire = GetTime()+0.5
 			self.nextFire = nextFire
 			self.nextAltFire = nextFire
 		else
+			self.startTime = GetTime()
 			self.think = self.AltSpinupThink
 			self.nextThink = 0 -- now
 
@@ -207,6 +215,11 @@ function C_OP4_BFG:FireThink()
 			self:MDL_PunchAng(Vec(10, 0, 0))
 
 			self:ServerWpnCall("FireThink")
+
+			self.rotateTime = ROTATIONTIME_FIRE
+
+			self.cylAngle = self.TargetCylAngle
+			self.TargetCylAngle = self.cylAngle - 360
 		end
 	else
 		PlayFireSound(self.snds["fire"], self.eyeTrans.pos, 50)
@@ -215,6 +228,7 @@ function C_OP4_BFG:FireThink()
 	E_OP4_BALL.Fire(self.eyeTrans, self.owner)
 
 	self.think = function () end
+	self.nextThink = math.huge
 end
 
 function C_OP4_BFG:AltFireThink(sv_foundSpawn)
@@ -230,6 +244,11 @@ function C_OP4_BFG:AltFireThink(sv_foundSpawn)
 			client.PUNCH_Axis(1, 4)
 
 			self:MDL_PunchAng(Vec(10, 0, 0))
+
+			self.rotateTime = ROTATIONTIME_FIRE
+
+			self.cylAngle = self.TargetCylAngle
+			self.TargetCylAngle = self.cylAngle - 360
 		end
 
 		local spawns = FindLocations("playerspawn", true)
@@ -244,7 +263,6 @@ function C_OP4_BFG:AltFireThink(sv_foundSpawn)
 			-- Teleport the Player
 			if self.isLocal then
 				self:ServerWpnCall("AltFireThink", spawns[chosenSpawn])
-				DebugPrint("CL SPAWN: " .. spawns[chosenSpawn] .. " " .. VecStr(GetLocationTransform(spawns[chosenSpawn]).pos))
 			end
 
 			-- Cool VFX
@@ -264,21 +282,26 @@ function C_OP4_BFG:AltFireThink(sv_foundSpawn)
 		local playerVel = GetPlayerVelocity(self.owner)
 
 		local trans = GetLocationTransform(sv_foundSpawn)
-		DebugPrint("SPAWN: " .. sv_foundSpawn .. " " .. VecStr(trans.pos))
+
 		SetPlayerTransform(trans, self.owner)
 		SetPlayerVelocity(playerVel, self.owner)
 
-		PlayFireSound(self.snds["altfire"], trans.pos, 50)
+		PlaySound(self.snds["altfire"], trans.pos, 50)
+		PlaySound(self.snds["endpoint"], trans.pos, 50)
 	end
 
 	E_OP4_BALL.FireDir(self.eyeTrans.pos, Vec(0,-1,0), self.owner)
 
 	self.think = function () end
+	self.nextThink = math.huge
 end
 
 function C_OP4_BFG:WeaponIdle()
 	self.playEmptySound = true
 end
+
+local voxSize = 0.0333
+local attach = Transform(Vec(0, 6.66*voxSize, 6.66*voxSize))
 
 function C_OP4_BFG:tickPlayer_cl()
 	baseWeap.tickPlayer_cl(self)
@@ -287,28 +310,33 @@ function C_OP4_BFG:tickPlayer_cl()
 		-- This can't be done (non-wastefully) using the keyframe system
 		-- Animate Slide
 		local GunBody = GetToolBody()
-		local voxSize = 0.01
-		local attach = Transform(Vec(0.5*voxSize, 0.5*voxSize, 0))
-		if self.body ~= GunBody then
-			self.body = GunBody
-			-- Slide is the second shape in vox file. Remember original position in attachment frame
+		if self.gunbody ~= GunBody then
+			self.gunbody = GunBody
+			-- Barrel is the second shape in vox file. Remember original position in attachment frame
 			local shapes = GetBodyShapes(GunBody)
 			self.cylinder = shapes[2]
-			self.cylTransform = GetShapeLocalTransform(self.cylinder)
+			self.cylTransform = TransformToLocalTransform(attach, GetShapeLocalTransform(self.cylinder))
 		end
-
-		-- Not optimal for this specific weapon
-		if self.cylinder ~= 0 and self.TargetCylAngle ~= self.cylAngle then
-			self.cylAngle = Lerp(self.cylAngle, self.TargetCylAngle, 10*GLOBAL_DT)
+		if self.cylinder then
+			self.cylAngle = Lerp(self.cylAngle, self.TargetCylAngle,  1 - self.rotateTime ^ GLOBAL_DT)
 			attach.rot = QuatEuler(0, 0, -self.cylAngle)
-
 			local t = TransformToParentTransform(attach, self.cylTransform)
 			SetShapeLocalTransform(self.cylinder, t)
 		end
 	end
 
-	if self.nextThink <= GetTime() then
-		self:think()
+	if self.nextThink < math.huge then
+		local charge = GetTime() - self.startTime
+		self:DrawMuzzleGlow(self.muzzleTrans, charge)
+
+		if self.nextThink <= GetTime() then
+			self:think()
+
+			local vecDir = VecAdd(TransformToParentVec(self.muzzleTrans, Vec(0,0,-1)), GetRandomDirection(0.5))
+			local _, dist = QueryRaycast(self.muzzleTrans.pos, vecDir, charge)
+			local endpos = VecAdd(self.muzzleTrans.pos, VecScale(vecDir, dist))
+			self:UpdateEffect(endpos)
+		end
 	end
 end
 
@@ -317,5 +345,115 @@ function C_OP4_BFG:tickPlayer_sv()
 
 	if self.nextThink <= GetTime() then
 		self:think()
+	end
+end
+
+function C_OP4_BFG:UpdateEffect(endpos)
+	--Draw laser line in ten segments with random offset -- NOTE: gluon gun actually does have something like this where the further you fire, the more the beam wanders
+	local last = self.muzzleTrans.pos
+	for i=1, 10 do
+        local tt = i/10 -- tf is a tt??
+		local p = VecLerp(last, endpos, tt)
+		p = VecAdd(p, GetRandomDirection(tt))
+		DrawLine(last, p, 0.72, 1.0, 0.126)
+
+		ParticleReset()
+		ParticleGravity(0)
+		ParticleRadius(GetRandomFloat(0.15, 0.2), 0.35)
+		ParticleAlpha(1, 0)
+		ParticleTile(1)
+		ParticleDrag(0)
+		ParticleRotation(GetRandomFloat(10, -10), 0)
+		ParticleSticky(0)
+		ParticleEmissive(5, 1)
+		ParticleCollide(0)
+		ParticleColor(0.36, 0.5, 0.063)
+		SpawnParticle(last, Vec(), 0.125)
+
+		last = p
+	end
+end
+
+function C_OP4_BFG:DrawMuzzleGlow(transform, size)
+	if not transform then return end
+
+	local particleSize = 0.1 + size/2
+	size = size^2
+
+	if self.isLocal then
+		transform.pos = VecAdd(transform.pos, VecScale(GetPlayerVelocity(), GLOBAL_DT))
+	end
+
+	local forward = TransformToParentVec(transform, Vec(0, 0,-1))
+	local t = Transform(transform.pos)
+
+	t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
+
+	DrawSprite(self.flashSPR, t, size, size, 1, 1, 1, 1, true, true, true)
+
+	-- muzzleflash
+	ParticleReset()
+	ParticleGravity(0)
+	ParticleRadius(particleSize)
+	ParticleAlpha(1, 0)
+	ParticleTile(1)
+	ParticleDrag(0)
+	ParticleRotation(GetRandomFloat(10, -10), 0)
+	ParticleSticky(0)
+	ParticleEmissive(5, 1)
+	ParticleCollide(0)
+	ParticleColor(0.36, 0.5, 0.063)
+	SpawnParticle(t.pos, GetPlayerVelocity(self.owner), 0.125)
+
+	-- Fire a "beam"
+	local multiplier = -1 * 1/math.log10(size)
+	local beamsize = size
+	local t1 = TransformCopy(t)
+	for i = 1, 2 do
+		beamsize = beamsize * 0.5
+		particleSize = particleSize * 0.5
+
+		t1.pos = VecAdd(t1.pos, VecScale(forward, beamsize * multiplier))
+		t1.rot = QuatRotateQuat(t1.rot, QuatEuler(0,0,math.sin(GetTime())))
+		DrawSprite(self.flashSPR, t1, beamsize, beamsize, 1, 1, 1, 1, true, true, true)
+
+		-- muzzleflash
+		ParticleReset()
+		ParticleGravity(0)
+		ParticleRadius(particleSize)
+		ParticleAlpha(1, 0)
+		ParticleTile(1)
+		ParticleDrag(0)
+		ParticleRotation(GetRandomFloat(10, -10), 0)
+		ParticleSticky(0)
+		ParticleEmissive(5, 1)
+		ParticleCollide(0)
+		ParticleColor(0.36, 0.5, 0.063)
+		SpawnParticle(t1.pos, GetPlayerVelocity(self.owner), 0.125)
+	end
+
+	-- Extrude main flash
+	multiplier = 0.66
+	for j = 1, 2 do
+		size = size * 0.5
+		particleSize = particleSize * 0.5
+
+		t.pos = VecAdd(t.pos, VecScale(forward, size * multiplier))
+		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,math.sin(GetTime())))
+		DrawSprite(self.flashSPR, t, size, size, 1, 1, 1, 1, true, true, true)
+		DebugPrint(size)
+		-- muzzleflash
+		ParticleReset()
+		ParticleGravity(0)
+		ParticleRadius(particleSize)
+		ParticleAlpha(1, 0)
+		ParticleTile(1)
+		ParticleDrag(0)
+		ParticleRotation(GetRandomFloat(10, -10), 0)
+		ParticleSticky(0)
+		ParticleEmissive(5, 1)
+		ParticleCollide(0)
+		ParticleColor(0.36, 0.5, 0.063)
+		SpawnParticle(t.pos, GetPlayerVelocity(self.owner), 0.125)
 	end
 end
