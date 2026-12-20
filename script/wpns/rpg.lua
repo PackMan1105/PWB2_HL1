@@ -194,28 +194,27 @@ function C_HL1_RPG:Tick()
 		end
 	end
 
-	if client then
-		if self.laser and self.eyeTrans then
-			local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
 
-			QueryInclude("player")
-			QueryRejectPlayer(self.owner)
-			local _, dist = QueryRaycast(self.eyeTrans.pos, forward, 200, 0, true)
+	if self.laser and self.eyeTrans then
+		local forward = TransformToParentVec(self.eyeTrans, Vec(0, 0,-1))
 
-			self.laserHitPos = VecAdd(self.eyeTrans.pos, VecScale(forward, dist))
+		QueryInclude("player")
+		QueryRejectPlayer(self.owner)
+		local _, dist = QueryRaycast(self.eyeTrans.pos, forward, 200, 0, true)
 
-			if client then
-				local t = Transform()
-				if self.isLocal and not GetBool("game.thirdperson") then
-					t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, clamp(dist-0.5, 0, 10)))
-				else
-					t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, math.max(dist-0.33, 0)))
-				end
+		self.laserHitPos = VecAdd(self.eyeTrans.pos, VecScale(forward, dist))
 
-				t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
-
-				DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
+		if client then
+			local t = Transform()
+			if self.isLocal and not GetBool("game.thirdperson") then
+				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, clamp(dist-0.5, 0, 10)))
+			else
+				t.pos = VecAdd(self.eyeTrans.pos, VecScale(forward, math.max(dist-0.33, 0)))
 			end
+
+			t.rot = QuatRotateQuat(GetCameraTransform().rot, QuatEuler(0,0,math.sin(GetTime())))
+
+			DrawSprite(self.flashSPR, t, 1, 1, 1, 0, 0, 1.0, true, true, true)
 		end
 	end
 end
