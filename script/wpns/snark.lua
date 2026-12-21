@@ -10,7 +10,7 @@ C_HL1_SNARK = {} -- goes in GLOBAL_WEAPONS
 C_HL1_SNARK.model	 = "mp5.xml" 			 -- Path to the XML model file
 
 C_HL1_SNARK.toolID   = "pwb2_hl1snark" -- Used by the engine. Lowercase and no spaces
-C_HL1_SNARK.toolName = "Snarks" 	   -- Shown in killfeed
+C_HL1_SNARK.toolName = "Snarks" 	   -- Shown in killfeed and hud
 C_HL1_SNARK.toolSlot = 4
 C_HL1_SNARK.toolPos  = 2			   -- placement in the hud column
 

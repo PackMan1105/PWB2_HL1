@@ -42,7 +42,8 @@ function GetModDefinitions() -- Filepath/names to this pack's weapons/ents/utils
             'rpg',
             'hivehand',
             'displacer',
-            'snark'
+            'snark',
+            'saw'
         },
 
         wpnUtil = { -- Files containing helper functions for weapons (is loaded after weapons) (anim files use this)

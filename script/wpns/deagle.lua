@@ -11,7 +11,7 @@ C_OP4_357.model	= "deagle.xml" -- Path to the XML model file
 C_OP4_357.casingOrg = Vec(-0.02, 0.2, -0.1) -- Where casings are ejected
 
 C_OP4_357.toolID   = "pwb2_op4357" -- Used by the engine. Lowercase and no spaces
-C_OP4_357.toolName = "Desert Eagle"  -- Shown in killfeed
+C_OP4_357.toolName = "Desert Eagle"  -- Shown in killfeed and hud
 C_OP4_357.toolSlot = 3
 C_OP4_357.toolPos  = 1			   -- placement in the hud column
 
@@ -105,7 +105,7 @@ function C_OP4_357:PrimaryFire()
 	if self.laser == true then
 		spread = 0.001
 	end
-	self:FireBulletsPlayer(1, self.eyeTrans.pos, spread, 150)
+	self:FireBulletsPlayer(1, self.eyeTrans.pos, spread, 125)
 
 	self.nextFire = self:GetNextFireDelay(self.laser and 0.5 or 0.25)
 	self.nextAltFire = GetTime() + 0.5

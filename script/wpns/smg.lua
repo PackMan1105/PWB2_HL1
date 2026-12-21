@@ -11,7 +11,7 @@ C_HL1_MP5.model	 = "mp5.xml" 			 -- Path to the XML model file
 C_HL1_MP5.casingOrg = Vec(0.0, 0.13, -0.23) -- Where casings are ejected
 
 C_HL1_MP5.toolID   = "pwb2_hl1smg"  -- Used by the engine. Lowercase and no spaces
-C_HL1_MP5.toolName = "9mm AR" -- Shown in killfeed
+C_HL1_MP5.toolName = "9mm AR" -- Shown in killfeed and hud
 C_HL1_MP5.toolSlot = 3
 C_HL1_MP5.toolPos  = 1			-- placement in the hud column
 

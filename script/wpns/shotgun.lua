@@ -10,7 +10,7 @@ C_HL1_SG.model	  = "shotgun.xml" 		   -- Path to the XML model file
 C_HL1_SG.casingOrg = Vec(0.02, 0.08, 0.022) -- Where casings are ejected
 
 C_HL1_SG.toolID   = "pwb2_hl1sg"  	  -- Used by the engine. Lowercase and no spaces
-C_HL1_SG.toolName = "Assault Shotgun" -- Shown in killfeed
+C_HL1_SG.toolName = "Assault Shotgun" -- Shown in killfeed and hud
 C_HL1_SG.toolSlot = 3
 C_HL1_SG.toolPos  = 2			  -- placement in the hud column
 

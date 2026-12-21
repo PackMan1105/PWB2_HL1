@@ -11,7 +11,7 @@ C_HL1_G17.model	 = "glock.xml" 			 -- Path to the XML model file
 C_HL1_G17.casingOrg = Vec(-0.03, 0.1, -0.05) -- Where casings are ejected
 
 C_HL1_G17.toolID   = "pwb2_hl1g17"  -- Used by the engine. Lowercase and no spaces
-C_HL1_G17.toolName = "9mm Handgun" -- Shown in killfeed
+C_HL1_G17.toolName = "9mm Handgun" -- Shown in killfeed and hud
 C_HL1_G17.toolSlot = 3
 C_HL1_G17.toolPos  = 1			-- placement in the hud column
 

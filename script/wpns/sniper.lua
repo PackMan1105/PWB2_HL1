@@ -11,7 +11,7 @@ C_OP4_M40.model	= "m40a1.xml" -- Path to the XML model file
 C_OP4_M40.casingOrg = Vec(0.02, 0.25, -0.1) -- Where casings are ejected
 
 C_OP4_M40.toolID   = "pwb2_op4m40" -- Used by the engine. Lowercase and no spaces
-C_OP4_M40.toolName = "M40a1"  -- Shown in killfeed
+C_OP4_M40.toolName = "M40a1"  -- Shown in killfeed and hud
 C_OP4_M40.toolSlot = 6
 C_OP4_M40.toolPos  = 1			   -- placement in the hud column
 

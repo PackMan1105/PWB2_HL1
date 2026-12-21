@@ -1,0 +1,38 @@
+<group name="instance=MOD/prefab/saw.xml" pos="0.0 0.0 0.0" rot="0.0 0.0 0.0">
+	<group name="eye_space">
+		<location name="fp_action" tags="name=fp_action" pos="0.2 -0.2 -0.9" rot="3.0 4.5 0.0"/>
+		<location name="fp_run" tags="name=fp_run" pos="0.1 -0.3 -0.9" rot="20.0 40.0 0.0"/>
+		<location name="tp_action" tags="name=tp_action" pos="0.2 -0.2 -0.3"/>
+		<location name="tp_run" tags="name=tp_run" pos="0.2 -0.2 -0.45" rot="20.4 44.1 -22.5"/>
+		<location name="tp_crouch" tags="name=tp_crouch" pos="0.2 -0.2 -0.45" rot="20.4 64.1 -22.5"/>
+	</group>
+	<group name="tool_space">
+		<body dynamic="false">
+			<vox pos="0.015 -0.2 0.11" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="gun" scale="0.1"/>
+			<vox pos="0.02 0.01 0.11" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="door" scale="0.1"/>
+			<vox pos="0.014 0.023 -0.5" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="sight_post" scale="0.1"/>
+			<vox pos="0.02 0.0122 -0.2043" rot="15" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="handle2" scale="0.05"/>
+			<vox pos="-0.015 -0.0055 -0.1" rot="-120 90.0 0.0" file="MOD/models/m249.vox" object="port_long" scale="0.1"/>
+			<vox pos="-0.015 -0.0005 -0.0375" rot="0.0 -30.0 90.0" file="MOD/models/m249.vox" object="port_short" scale="0.2"/>
+			<vox pos="-0.0225 -0.0005 -0.145" rot="0.0 300.0 90.0" file="MOD/models/m249.vox" object="port_short" scale="0.2"/>
+			<vox pos="-0.015 0.022 -0.11" rot="-120 90.0 180" file="MOD/models/m249.vox" object="port_long" scale="0.1"/>
+			<vox pos="0.005 -0.26 0.1975" rot="-23" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="grip new" scale="0.3"/>
+			<vox pos="0.019 -0.02 -0.57" rot="0 0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="barrel" scale="0.3"/>
+			<vox pos="0.028 -0.017 -0.775" rot="0 0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="barrel2" scale="0.13333333333"/>
+			<vox pos="0.012 0.045 -0.505" rot="45 90.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="ring_short" scale="0.05"/>
+			<vox pos="0.005 -0.013 -0.505" rot="45 90.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="ring_short" scale="0.1"/>
+			<vox pos="0.019 -0.1015 -0.461" rot="0 0 45" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="barrel" scale="0.225"/>
+			<vox pos="0.02 -0.1 -0.45" rot="45 0 0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="ring" scale="0.1"/>
+			<vox pos="0.008 -0.097 -0.604" rot="45.0 90.0 0.0" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="ring_short" scale="0.08"/>
+			<vox pos="0.02 -0.3 -0.1" texture="12 0.5" blendtexture="3 0.1" file="MOD/models/m249.vox" object="box" scale="0.1"/>
+		</body>
+		<location name="tp_action_rh" tags="name=tp_action_rh ik_hand" pos="0.0 -0.15 0.15" rot="0.0 90.0 -15.0"/>
+		<location name="tp_run_rh" tags="name=tp_run_rh ik_hand" pos="0.0 -0.15 0.15" rot="0.0 90.0 -15.0"/>
+		<location name="tp_crouch_rh" tags="name=tp_crouch_rh ik_hand" pos="0.0 -0.15 0.15" rot="0.0 90.0 -15.0"/>
+		<location name="tp_action_lh" tags="name=tp_action_lh ik_hand" pos="0.075 -0.1 -0.3" rot="-90.0 0.0 0.0"/>
+		<location name="tp_run_lh" tags="name=tp_run_lh ik_hand" pos="0.075 -0.1 -0.3" rot="-90.0 15.9 0.0"/>
+		<location name="tp_crouch_lh" tags="name=tp_crouch_lh ik_hand" pos="0.075 -0.1 -0.3" rot="-90.0 15.9 0.0"/>
+		<location name="muzzle" tags="name=muzzle" pos="0.02 -0.0 -0.785" rot="0 0 0"/>
+	</group>
+</group>
+

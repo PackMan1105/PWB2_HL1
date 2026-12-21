@@ -9,7 +9,7 @@ C_HL1_RPG = {} -- goes in GLOBAL_WEAPONS
 C_HL1_RPG.model	= "rpg.xml" -- Path to the XML model file
 
 C_HL1_RPG.toolID   = "pwb2_hl1rpg" -- Used by the engine. Lowercase and no spaces
-C_HL1_RPG.toolName = "Guided RPG"  -- Shown in killfeed
+C_HL1_RPG.toolName = "Guided RPG"  -- Shown in killfeed and hud
 C_HL1_RPG.toolSlot = 4
 C_HL1_RPG.toolPos  = 1			      -- placement in the hud column
 

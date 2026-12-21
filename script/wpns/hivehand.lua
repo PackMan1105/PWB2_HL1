@@ -10,7 +10,7 @@ C_HL1_HRNTGUN = {} -- goes in GLOBAL_WEAPONS
 C_HL1_HRNTGUN.model	 = "mp5.xml" 			 -- Path to the XML model file
 
 C_HL1_HRNTGUN.toolID   = "pwb2_hl1hrnt"  -- Used by the engine. Lowercase and no spaces
-C_HL1_HRNTGUN.toolName = "Hive Hand" -- Shown in killfeed
+C_HL1_HRNTGUN.toolName = "Hive Hand" -- Shown in killfeed and hud
 C_HL1_HRNTGUN.toolSlot = 6
 C_HL1_HRNTGUN.toolPos  = 1			-- placement in the hud column
 

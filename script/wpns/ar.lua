@@ -11,7 +11,7 @@ C_HL1_M727.model	 = "m727.xml" 			 -- Path to the XML model file
 C_HL1_M727.casingOrg = Vec(-0.05, 0.13, -0.25) -- Where casings are ejected
 
 C_HL1_M727.toolID   = "pwb2_hl1ar"  -- Used by the engine. Lowercase and no spaces
-C_HL1_M727.toolName = "556mm AR" -- Shown in killfeed
+C_HL1_M727.toolName = "556mm AR" -- Shown in killfeed and hud
 C_HL1_M727.toolSlot = 3
 C_HL1_M727.toolPos  = 1			-- placement in the hud column
 

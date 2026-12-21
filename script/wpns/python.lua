@@ -10,7 +10,7 @@ C_HL1_357 = {} -- goes in GLOBAL_WEAPONS
 C_HL1_357.model	= "python.xml" -- Path to the XML model file
 
 C_HL1_357.toolID   = "pwb2_hl1357" -- Used by the engine. Lowercase and no spaces
-C_HL1_357.toolName = "Python 357"  -- Shown in killfeed
+C_HL1_357.toolName = "Python 357"  -- Shown in killfeed and hud
 C_HL1_357.toolSlot = 3
 C_HL1_357.toolPos  = 1			   -- placement in the hud column
 

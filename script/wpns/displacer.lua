@@ -10,7 +10,7 @@ C_OP4_BFG = {} -- goes in GLOBAL_WEAPONS
 C_OP4_BFG.model	 = "displacer.xml" 			 -- Path to the XML model file
 
 C_OP4_BFG.toolID   = "pwb2_op4bfg"  -- Used by the engine. Lowercase and no spaces
-C_OP4_BFG.toolName = "Displacer Cannon" -- Shown in killfeed
+C_OP4_BFG.toolName = "Displacer Cannon" -- Shown in killfeed and hud
 C_OP4_BFG.toolSlot = 6
 C_OP4_BFG.toolPos  = 1			-- placement in the hud column
 
@@ -445,7 +445,7 @@ function C_OP4_BFG:DrawMuzzleGlow(transform, size)
 		t.pos = VecAdd(t.pos, VecScale(forward, size * multiplier))
 		t.rot = QuatRotateQuat(t.rot, QuatEuler(0,0,math.sin(GetTime())))
 		DrawSprite(self.flashSPR, t, size, size, 1, 1, 1, 1, true, true, true)
-		DebugPrint(size)
+
 		-- muzzleflash
 		ParticleReset()
 		ParticleGravity(0)
