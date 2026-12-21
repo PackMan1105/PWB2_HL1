@@ -19,7 +19,7 @@ C_OP4_SAW.model	 	= "saw.xml" 			-- Path to the XML model file
 C_OP4_SAW.casingOrg = Vec(0.03, 0.0, -0.12) -- Where casings are ejected
 
 C_OP4_SAW.toolID   = "pwb2_op4saw" -- Used by the engine. Lowercase and no spaces
-C_OP4_SAW.toolName = "SAW" 		   -- Shown in killfeed and hud
+C_OP4_SAW.toolName = "M249 SAW" 		   -- Shown in killfeed and hud
 C_OP4_SAW.toolSlot = 3
 C_OP4_SAW.toolPos  = 1			   -- placement in the hud column
 
@@ -122,6 +122,9 @@ function C_OP4_SAW:PrimaryFire()
 			if vecInvPushDir[2] >= 8.128 then
 				flNewZVel = vecInvPushDir[2]
 			end
+
+			-- Compensate for Teardown's insane friction
+			vecInvPushDir = VecScale(vecInvPushDir, 2.33)
 
 			local newVel
 
